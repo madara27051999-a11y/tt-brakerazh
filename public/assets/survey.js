@@ -74,7 +74,7 @@ plist.addEventListener("pointercancel", () => { down = null; }); // браузе
 // Закрываем список только при касании вне поля и списка
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".combo")) open(false); });
 function pick(v) {
-  pin.value = v; open(false); updatePicked(); pin.blur(); // клавиатура прячется, календарь сам не открывается
+  pin.value = v; open(false); updatePicked(); pin.blur(); setShape(shapeFor(v)); // клавиатура прячется, календарь сам не открывается
 }
 $("cats").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
@@ -82,6 +82,34 @@ $("cats").addEventListener("click", (e) => {
 });
 
 const msg = (t, c) => { $("msg").textContent = t; $("msg").className = "msg " + (c || ""); };
+
+// числа: принимаем и запятую, и точку (на iPhone в русской раскладке — запятая)
+const num = (v) => { const n = parseFloat(String(v).replace(",", ".").replace(/[^\d.]/g, "")); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null; };
+const fmtN = (n) => String(n).replace(".", ",");
+const shape = () => (document.querySelector("input[name=shape]:checked") || {}).value || "lw";
+function setShape(v) { $(v === "d" ? "shapeD" : "shapeLW").checked = true; document.querySelector(".sizeBox").dataset.shape = v; }
+// размер сохраняется строкой: «Ø 18 · h 6» или «10 × 25 · h 6»
+function sizeText() {
+  const h = num($("hei").value), tail = h ? ` · h ${fmtN(h)}` : "";
+  if (shape() === "d") { const d = num($("dia").value); return d ? `Ø ${fmtN(d)}${tail}` : ""; }
+  const l = num($("len").value), w = num($("wid").value);
+  return l && w ? `${fmtN(l)} × ${fmtN(w)}${tail}` : "";
+}
+document.querySelectorAll("input[name=shape]").forEach((r) => r.addEventListener("change", () => {
+  setShape(r.value); try { localStorage.setItem("tt_shape", r.value); } catch {}
+}));
+// торты обычно меряют по диаметру — подставляем это автоматически
+const shapeFor = (product) => {
+  const g = PRODUCTS.find((x) => x.items.includes(product));
+  if (g && /торт/i.test(g.category)) return "d";
+  try { return localStorage.getItem("tt_shape") || "lw"; } catch { return "lw"; }
+};
+// введённые запятые/точки — только цифры и один разделитель
+["weight", "dia", "len", "wid", "hei"].forEach((id) => $(id).addEventListener("input", (e) => {
+  const v = e.target.value.replace(/[^\d.,]/g, "").replace(/([.,].*)[.,]/g, "$1");
+  if (v !== e.target.value) e.target.value = v;
+}));
+setShape(shapeFor(""));
 
 function collect() {
   const g = {};
@@ -92,7 +120,7 @@ function collect() {
   const sc = document.querySelector("input[name=score]:checked");
   return {
     product: pin.value.trim(), made_at: $("made").value, checked_at: $("checked").value,
-    score: sc ? +sc.value : null, weight: $("weight").value, size: $("size").value.trim(),
+    score: sc ? +sc.value : null, weight: num($("weight").value), size: sizeText(),
     look: g.look, taste: g.taste, smell: g.smell, comment: $("comment").value.trim(), fio: $("fio").value.trim(),
     website: $("website").value,
   };
@@ -104,7 +132,7 @@ function problems(r) {
   if (!r.checked_at) p.push("время снятия бракеража");
   if (r.made_at && r.checked_at && r.checked_at < r.made_at) p.push("бракераж не может быть раньше изготовления");
   if (r.score === null) p.push("балл");
-  if (!r.weight || +r.weight <= 0) p.push("вес");
+  if (!(r.weight > 0)) p.push("вес");
   if (!r.size) p.push("размер");
   if (!r.fio) p.push("Ф.И.О.");
   return p.map((x) => t(x));
@@ -112,7 +140,8 @@ function problems(r) {
 
 function resetForm() {
   const fio = $("fio").value;
-  $("form").reset(); $("fio").value = fio; $("checked").value = localNow();
+  const sh = shape();
+  $("form").reset(); $("fio").value = fio; $("checked").value = localNow(); setShape(sh);
   cat = "Все"; renderCats(); updatePicked(); msg("");
 }
 $("clear").onclick = resetForm;
