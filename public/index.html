@@ -9,52 +9,63 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/base.css">
 <style>
-
 .combo{position:relative}
-.list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:2px solid var(--line);border-radius:14px;max-height:340px;overflow:auto;box-shadow:0 12px 30px rgb(0 0 0 / .15);display:none}
+.list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);background:var(--card);border-radius:18px;max-height:360px;overflow:auto;box-shadow:0 18px 40px rgb(3 90 100 / .22);display:none;padding:6px}
 .list.open{display:block}
-.list h4{margin:0;padding:8px 14px 4px;font-size:12px;color:var(--acc);position:sticky;top:0;background:var(--bg)}
-.list div{padding:10px 14px;cursor:pointer}
-.list div[aria-selected=true],.list div:hover{background:var(--soft)}
-.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.cats button{background:var(--soft);border:2px solid var(--line);font-weight:700;padding:6px 12px;min-height:38px;font-size:14px}
-.cats button[aria-pressed=true]{background:var(--tq);border-color:var(--tq);color:#fff}
-.picked{margin-top:8px;font-size:14px;font-weight:700;color:var(--ok)}
-.score{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.list h4{margin:0;padding:10px 12px 4px;font-size:12px;font-weight:900;color:var(--acc);position:sticky;top:-6px;background:var(--card)}
+.list div{padding:10px 12px;cursor:pointer;border-radius:10px;font-weight:600}
+.list div[aria-selected=true],.list div:hover{background:var(--soft);color:var(--acc)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cats button{background:var(--soft);border:2px solid transparent;font-weight:800;padding:6px 14px;min-height:38px;font-size:14px;color:var(--mut)}
+.cats button:hover{border-color:var(--line);color:var(--ink)}
+.cats button[aria-pressed=true]{background:var(--tq);color:#fff}
+.picked{margin-top:10px;font-size:15px;font-weight:800;color:var(--ok)}
+.picked:not(:empty){display:inline-flex;gap:8px;align-items:center;background:light-dark(#e8f7ee,#16301f);padding:6px 14px;border-radius:999px}
+.score{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}
 .score label{position:relative}
 .score input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.score span{display:grid;place-items:center;height:48px;border-radius:10px;border:2px solid var(--line);font-weight:900;cursor:pointer}
-.score label:nth-child(-n+5) input:checked+span{background:var(--bad);border-color:var(--bad);color:#fff}
-.score label:nth-child(n+6):nth-child(-n+8) input:checked+span{background:var(--mid);border-color:var(--mid);color:#fff}
-.score label:nth-child(n+9) input:checked+span{background:var(--ok);border-color:var(--ok);color:#fff}
-.score input:focus-visible+span{outline:3px solid var(--tq)}
-.scale{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:8px;color:var(--mut);font-weight:700}
-.scale i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.unit{position:relative}.unit input{padding-right:46px}.unit em{position:absolute;right:12px;bottom:12px;font-style:normal;color:var(--mut);font-weight:700}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
-.cols h3{font-size:16px;font-weight:900;margin-bottom:8px;color:var(--acc)}
+.score span{display:grid;place-items:center;height:52px;border-radius:14px;background:var(--soft);border:2px solid var(--line);font-weight:900;font-size:18px;cursor:pointer;transition:transform .12s,background .15s}
+.score span:hover{transform:translateY(-2px)}
+.score label:nth-child(-n+5) span{border-bottom:4px solid light-dark(#f6c3bf,#5a2b28)}
+.score label:nth-child(n+6):nth-child(-n+8) span{border-bottom:4px solid light-dark(#f7dfa6,#5a4520)}
+.score label:nth-child(n+9) span{border-bottom:4px solid light-dark(#b7e6c9,#1f4a30)}
+.score label:nth-child(-n+5) input:checked+span{background:var(--bad);border-color:var(--bad);color:#fff;transform:scale(1.08)}
+.score label:nth-child(n+6):nth-child(-n+8) input:checked+span{background:var(--mid);border-color:var(--mid);color:#fff;transform:scale(1.08)}
+.score label:nth-child(n+9) input:checked+span{background:var(--ok);border-color:var(--ok);color:#fff;transform:scale(1.08)}
+.score input:focus-visible+span{outline:3px solid var(--tq);outline-offset:2px}
+@media(max-width:520px){.score{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.scale{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;margin-top:10px;color:var(--mut);font-weight:800}
+.scale i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.unit{position:relative}.unit input{padding-right:48px;font-weight:800;font-size:18px}.unit em{position:absolute;right:14px;bottom:13px;font-style:normal;color:var(--mut);font-weight:800}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.cols>div{background:var(--soft);border-radius:18px;padding:14px}
+.cols h3{font-size:16px;font-weight:900;margin-bottom:10px;color:var(--acc)}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
-label.chk{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 12px;border:2px solid var(--line);border-radius:999px;cursor:pointer;font-size:15px;font-weight:600;user-select:none}
+label.chk{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 14px 6px 10px;background:var(--card);border:2px solid var(--line);border-radius:999px;cursor:pointer;font-size:15px;font-weight:700;user-select:none;transition:background .15s,border-color .15s}
+label.chk:hover{border-color:var(--tq)}
 label.chk input{width:18px;height:18px;min-height:0;accent-color:var(--br);margin:0}
-label.chk:has(input:checked){background:var(--ye);border-color:var(--ye);color:#3b2c1e;font-weight:800}
-.other{margin-top:8px}
-.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.bar .primary{font-size:17px;padding:12px 28px}
+label.chk:has(input:checked){background:var(--ye);border-color:var(--br);color:#3b2c1e;font-weight:900}
+.other{margin-top:10px;background:var(--card)}
+.bar{position:sticky;bottom:0;padding:14px 0 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.bar .primary{font-size:18px;padding:14px 34px}
+@media(max-width:520px){.bar .primary{flex:1}}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.done{display:none;text-align:center;padding:50px 16px}
+.done{display:none;text-align:center;padding:40px 22px}
 .done.show{display:block}
-.done h2{font-size:32px;font-weight:900;margin-bottom:8px}
-.done .flower{font-size:0;width:80px;height:80px;margin:0 auto 14px;background:url(/assets/icon.png) center/contain no-repeat}
+.done h2{font-size:30px;font-weight:900;margin:6px 0 8px;justify-content:center}
+.done p{font-size:18px;font-weight:700;color:var(--mut);margin:0 0 22px}
+.done .flower{width:110px;height:110px;margin:0 auto;background:var(--flower) center/contain no-repeat;animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.3) rotate(-60deg);opacity:0}70%{transform:scale(1.1) rotate(8deg)}100%{transform:none;opacity:1}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <img src="/assets/logo.png" alt="Тәп-тәтті bakery &amp; cafe" width="96" height="83">
-  <div><h1>Бракераж продукции</h1><p>Органолептическая проверка в цехе</p></div>
+  <h1>Бракераж продукции</h1>
 </div></header>
 
 <main class="wrap">
-<div class="done" id="done" role="status">
+<div class="done sec" id="done" role="status">
   <div class="flower"></div>
   <h2>Спасибо, проверка сохранена!</h2>
   <p id="doneText"></p>
@@ -63,7 +74,7 @@ label.chk:has(input:checked){background:var(--ye);border-color:var(--ye);color:#
 
 <form id="form" novalidate>
 <div class="sec">
-  <h2>1. Изделие</h2>
+  <h2><span class="n">1</span>Изделие</h2>
   <label class="f"><span>Наименование продукции: начните вводить или выберите из списка</span>
     <div class="combo"><input id="product" autocomplete="off" placeholder="Например: Тирамису, эклер, батон…" role="combobox" aria-expanded="false" aria-controls="plist"><div class="list" id="plist" role="listbox"></div></div>
   </label>
@@ -72,7 +83,7 @@ label.chk:has(input:checked){background:var(--ye);border-color:var(--ye);color:#
 </div>
 
 <div class="sec">
-  <h2>2. Дата и время</h2>
+  <h2><span class="n">2</span>Дата и время</h2>
   <div class="grid">
     <label class="f"><span>Изготовление продукции</span><input type="datetime-local" id="made"></label>
     <label class="f"><span>Снятие бракеража</span><input type="datetime-local" id="checked"></label>
@@ -81,7 +92,7 @@ label.chk:has(input:checked){background:var(--ye);border-color:var(--ye);color:#
 </div>
 
 <div class="sec">
-  <h2>3. Оценка и стандарт</h2>
+  <h2><span class="n">3</span>Оценка и стандарт</h2>
   <label class="f" style="margin-bottom:8px"><span>Результат органолептической оценки (по шкале баллов)</span></label>
   <div class="score" id="score" role="radiogroup" aria-label="Балл"></div>
   <div class="scale"><span><i style="background:var(--bad)"></i>0–4 плохо</span><span><i style="background:var(--mid)"></i>5–7 средне</span><span><i style="background:var(--ok)"></i>8–10 хорошо</span></div>
@@ -92,12 +103,12 @@ label.chk:has(input:checked){background:var(--ye);border-color:var(--ye);color:#
 </div>
 
 <div class="sec">
-  <h2>4. Органолептика <small>отметьте подходящее</small></h2>
+  <h2><span class="n">4</span>Органолептика <small>отметьте подходящее</small></h2>
   <div class="cols" id="cols"></div>
 </div>
 
 <div class="sec">
-  <h2>5. Комментарии и Ф.И.О.</h2>
+  <h2><span class="n">5</span>Комментарии и Ф.И.О.</h2>
   <label class="f"><span>Комментарии / предложения (необязательно)</span><textarea id="comment" rows="3" placeholder="Что улучшить, замечания по партии…"></textarea></label>
   <label class="f" style="margin-top:14px"><span>Ф.И.О. сотрудника</span><input id="fio" autocomplete="name" placeholder="Фамилия Имя Отчество"></label>
   <label class="hp" aria-hidden="true">Сайт<input id="website" tabindex="-1" autocomplete="off"></label>

@@ -166,7 +166,7 @@ function renderStats(s) {
     ["", s.good || 0, `хорошо 8–10 · ${pct(s.good)}%`],
     ["", s.mid || 0, `средне 5–7 · ${pct(s.mid)}%`],
     ["", s.bad || 0, `плохо 0–4 · ${pct(s.bad)}%`],
-  ].map(([c, b, t], i) => `<div class="${c}"><b style="${i > 1 ? "color:" + ["var(--ok)", "var(--mid)", "var(--bad)"][i - 2] : ""}">${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+  ].map(([c, b, t], i) => `<div class="${c}" style="--c:${["", "var(--tq)", "var(--ok)", "var(--mid)", "var(--bad)"][i]}"><b style="${i > 1 ? "color:" + ["var(--ok)", "var(--mid)", "var(--bad)"][i - 2] : ""}">${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
   const maxN = Math.max(1, ...s.byDay.map((d) => d.n));
   $("days").innerHTML = s.byDay.length ? s.byDay.map((d) =>
     `<div class="brow"><span>${esc(fmtDay(d.day))}</span><div class="tr"><i style="width:${(d.n / maxN) * 100}%;background:${color(d.avg)}"></i></div><em>${d.n} · ${esc(d.avg)}</em></div>`).join("")
@@ -300,9 +300,9 @@ async function loadStaff() {
 function renderStaff() {
   $("uCount").textContent = USERS.length ? `${USERS.length}` : "";
   $("uList").innerHTML = USERS.length ? USERS.map((u) => `<div class="user${u.active ? "" : " off"}">
-    <div><h3>${esc(u.name)}${u.is_super ? ' <span class="tag">главный администратор</span>' : ""}${u.active ? "" : ' <span class="tag">заблокирован</span>'}</h3><div class="lg">логин: ${esc(u.login)}</div>
+    <span class="av" aria-hidden="true">${esc((u.name || u.login).trim().charAt(0).toUpperCase())}</span><div><h3>${esc(u.name)}${u.is_super ? ' <span class="tag">главный администратор</span>' : ""}${u.active ? "" : ' <span class="tag">заблокирован</span>'}</h3><div class="lg">логин: ${esc(u.login)}</div>
     <div class="pl">${u.perms.length ? u.perms.map((p) => `<span>${esc(ME.allPerms[p])}</span>`).join("") : '<span style="background:var(--line);color:var(--mut)">без прав</span>'}</div></div>
-    ${u.is_super ? "<div></div>" : `<div class="acts"><button class="ghost" data-uedit="${u.id}" type="button">Права и ФИО</button>
+    ${u.is_super ? "" : `<div class="acts"><button class="ghost" data-uedit="${u.id}" type="button">Права и ФИО</button>
       <button class="ghost" data-upass="${u.id}" type="button">Новый пароль</button>
       <button class="ghost" data-ublock="${u.id}" type="button">${u.active ? "Заблокировать" : "Разблокировать"}</button>
       <button class="danger" data-udel="${u.id}" type="button">удалить</button></div>`}</div>`).join("")

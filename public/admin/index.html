@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Админка · Бракераж · Тәп-тәтті</title>
+<title>Административная панель · Бракераж · Тәп-тәтті</title>
 <link rel="icon" href="/assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -17,7 +17,8 @@
 <section id="loginView" class="login" hidden>
   <form id="loginForm" class="loginBox" novalidate>
     <div class="loginHead"><img src="/assets/logo.png" alt="Тәп-тәтті" width="140" height="121"></div>
-    <h1>Админка бракеража</h1>
+    <h1>Административная панель</h1>
+    <p class="hint" style="margin:-6px 0 0;text-align:center">Бракераж продукции</p>
     <label class="f"><span>Логин</span><input id="lLogin" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
     <label class="f"><span>Пароль</span><input id="lPass" type="password" autocomplete="current-password"></label>
     <button class="primary" type="submit" id="lBtn">Войти</button>
@@ -44,7 +45,7 @@
 <section id="appView" hidden>
 <header class="top"><div class="wrap">
   <img src="/assets/logo.png" alt="Тәп-тәтті" width="96" height="83">
-  <div class="grow"><h1>Админка</h1><p id="who"></p></div>
+  <div class="grow"><h1>Административная панель</h1><p id="who"></p></div>
   <button class="ghost light" id="logout" type="button">Выйти</button>
 </div>
 <nav class="tabs wrap" id="tabs" role="tablist"></nav>
@@ -133,7 +134,7 @@
         <button class="ghost" id="qrPrint" type="button">Распечатать</button>
         <button class="ghost" id="qrCopy" type="button">Копировать ссылку</button>
       </div>
-      <p class="hint">Ссылка на админку (не для плаката): <b id="adminLink"></b></p>
+      <p class="hint">Ссылка на административную панель (не для плаката): <b id="adminLink"></b></p>
     </div>
     <canvas id="qrCanvas" width="1240" height="1754" aria-label="Плакат с QR-кодом"></canvas>
   </div>
