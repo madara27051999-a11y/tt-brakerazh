@@ -1,0 +1,123 @@
+{
+const GROUPS = [
+  ["look", "Внешний вид (текстура и цвет)", ["Гладкая", "Шершавая", "Ровная", "Неравномерная", "Свежий", "Жирная", "Маслянистая", "Воздушная", "Твёрдая", "Мягкая"]],
+  ["taste", "Вкус", ["Кисловатый", "Сладковатый", "Сухой (текстура)", "Маслянистый (жирный вкус)", "Ягодный", "Шоколадный", "Ореховый", "Солёный", "Нейтральный", "Горький"]],
+  ["smell", "Аромат", ["Сладкий", "Гнилой", "Кислый", "Лёгкий", "Без запаха", "Молочный", "Резкий", "Свежий", "Фруктовый", "Мясной"]],
+];
+const $ = (i) => document.getElementById(i);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const localNow = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+let PRODUCTS = [];
+let cat = "Все", active = -1;
+
+$("score").innerHTML = [...Array(11).keys()].map((n) => `<label><input type="radio" name="score" id="s${n}" value="${n}"><span>${n}</span></label>`).join("");
+$("cols").innerHTML = GROUPS.map(([k, t, opts]) => `<div><h3>${t}</h3><div class="opts">${opts.map((o, j) =>
+  `<label class="chk"><input type="checkbox" id="${k}${j}" value="${esc(o)}">${esc(o)}</label>`).join("")}</div>
+  <input class="other" id="${k}Other" placeholder="Другое (свой вариант)"></div>`).join("");
+
+// ФИО запоминается на этом устройстве
+try { $("fio").value = localStorage.getItem("tt_fio") || ""; } catch {}
+$("checked").value = localNow();
+
+function renderCats() {
+  $("cats").innerHTML = ["Все", ...PRODUCTS.map((p) => p.category)].map((c) =>
+    `<button type="button" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+}
+fetch("/api/products").then((r) => r.json()).then((d) => { PRODUCTS = Array.isArray(d) ? d : []; renderCats(); updatePicked(); })
+  .catch(() => { $("msg").textContent = "Не удалось загрузить ассортимент. Обновите страницу."; $("msg").className = "msg err"; });
+
+const pin = $("product"), plist = $("plist");
+const allNames = () => PRODUCTS.flatMap((p) => p.items);
+function renderList() {
+  const q = pin.value.trim().toLowerCase();
+  let html = "", k = 0;
+  for (const { category, items } of PRODUCTS) {
+    if (cat !== "Все" && category !== cat) continue;
+    const m = items.filter((x) => !q || x.toLowerCase().includes(q));
+    if (!m.length) continue;
+    html += `<h4>${esc(category)}</h4>` + m.map((x) => `<div role="option" data-v="${esc(x)}" data-k="${k++}" aria-selected="${k - 1 === active}">${esc(x)}</div>`).join("");
+  }
+  plist.innerHTML = html || '<p style="color:var(--mut);margin:0;padding:12px 14px">Ничего не найдено</p>';
+}
+const open = (o) => { plist.classList.toggle("open", o); pin.setAttribute("aria-expanded", o); };
+function updatePicked() {
+  const ok = allNames().includes(pin.value.trim());
+  $("picked").textContent = ok ? "✓ Выбрано: " + pin.value.trim() : "";
+}
+pin.addEventListener("focus", () => { active = -1; renderList(); open(true); });
+pin.addEventListener("input", () => { active = -1; renderList(); open(true); updatePicked(); });
+pin.addEventListener("keydown", (e) => {
+  const opts = [...plist.querySelectorAll("[data-v]")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    active = Math.max(0, Math.min(opts.length - 1, active + (e.key === "ArrowDown" ? 1 : -1)));
+    renderList(); plist.querySelector(`[data-k="${active}"]`)?.scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Enter" && plist.classList.contains("open")) {
+    e.preventDefault();
+    if (opts[active]) pick(opts[active].dataset.v); else if (opts.length === 1) pick(opts[0].dataset.v);
+  } else if (e.key === "Escape") open(false);
+});
+plist.addEventListener("pointerdown", (e) => { const o = e.target.closest("[data-v]"); if (o) { e.preventDefault(); pick(o.dataset.v); } });
+pin.addEventListener("blur", () => setTimeout(() => open(false), 150));
+function pick(v) { pin.value = v; open(false); updatePicked(); pin.blur(); $("made").focus(); }
+$("cats").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  cat = b.dataset.c; renderCats(); pin.focus(); renderList(); open(true);
+});
+
+const msg = (t, c) => { $("msg").textContent = t; $("msg").className = "msg " + (c || ""); };
+
+function collect() {
+  const g = {};
+  for (const [k] of GROUPS) {
+    g[k] = [...document.querySelectorAll(`#cols input[id^=${k}]:checked`)].map((x) => x.value);
+    const o = $(k + "Other").value.trim(); if (o) g[k].push(o);
+  }
+  const sc = document.querySelector("input[name=score]:checked");
+  return {
+    product: pin.value.trim(), made_at: $("made").value, checked_at: $("checked").value,
+    score: sc ? +sc.value : null, weight: $("weight").value, size: $("size").value.trim(),
+    look: g.look, taste: g.taste, smell: g.smell, comment: $("comment").value.trim(), fio: $("fio").value.trim(),
+    website: $("website").value,
+  };
+}
+function problems(r) {
+  const p = [];
+  if (!allNames().includes(r.product)) p.push("наименование из списка");
+  if (!r.made_at) p.push("время изготовления");
+  if (!r.checked_at) p.push("время снятия бракеража");
+  if (r.made_at && r.checked_at && r.checked_at < r.made_at) p.push("бракераж не может быть раньше изготовления");
+  if (r.score === null) p.push("балл");
+  if (!r.weight || +r.weight <= 0) p.push("вес");
+  if (!r.size) p.push("размер");
+  if (!r.fio) p.push("Ф.И.О.");
+  return p;
+}
+
+function resetForm() {
+  const fio = $("fio").value;
+  $("form").reset(); $("fio").value = fio; $("checked").value = localNow();
+  cat = "Все"; renderCats(); updatePicked(); msg("");
+}
+$("clear").onclick = resetForm;
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = collect(), p = problems(r);
+  if (p.length) { msg("Заполните: " + p.join(", "), "err"); return; }
+  msg("Сохраняю…"); $("save").disabled = true;
+  try {
+    const res = await fetch("/api/checks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(r) });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || "Ошибка сохранения");
+    try { localStorage.setItem("tt_fio", r.fio); } catch {}
+    $("doneText").textContent = `${r.product} · балл ${r.score}`;
+    $("form").style.display = "none"; $("done").classList.add("show"); window.scrollTo({ top: 0 });
+  } catch (err) {
+    msg(err.message === "Failed to fetch" ? "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз." : err.message, "err");
+  } finally { $("save").disabled = false; }
+});
+$("again").onclick = () => { resetForm(); $("done").classList.remove("show"); $("form").style.display = ""; pin.focus(); };
+}

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бракераж продукции · Тәп-тәтті</title>
+<link rel="icon" href="/assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+
+.combo{position:relative}
+.list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:2px solid var(--line);border-radius:14px;max-height:340px;overflow:auto;box-shadow:0 12px 30px rgb(0 0 0 / .15);display:none}
+.list.open{display:block}
+.list h4{margin:0;padding:8px 14px 4px;font-size:12px;color:var(--acc);position:sticky;top:0;background:var(--bg)}
+.list div{padding:10px 14px;cursor:pointer}
+.list div[aria-selected=true],.list div:hover{background:var(--soft)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cats button{background:var(--soft);border:2px solid var(--line);font-weight:700;padding:6px 12px;min-height:38px;font-size:14px}
+.cats button[aria-pressed=true]{background:var(--tq);border-color:var(--tq);color:#fff}
+.picked{margin-top:8px;font-size:14px;font-weight:700;color:var(--ok)}
+.score{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.score label{position:relative}
+.score input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.score span{display:grid;place-items:center;height:48px;border-radius:10px;border:2px solid var(--line);font-weight:900;cursor:pointer}
+.score label:nth-child(-n+5) input:checked+span{background:var(--bad);border-color:var(--bad);color:#fff}
+.score label:nth-child(n+6):nth-child(-n+8) input:checked+span{background:var(--mid);border-color:var(--mid);color:#fff}
+.score label:nth-child(n+9) input:checked+span{background:var(--ok);border-color:var(--ok);color:#fff}
+.score input:focus-visible+span{outline:3px solid var(--tq)}
+.scale{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:8px;color:var(--mut);font-weight:700}
+.scale i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.unit{position:relative}.unit input{padding-right:46px}.unit em{position:absolute;right:12px;bottom:12px;font-style:normal;color:var(--mut);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.cols h3{font-size:16px;font-weight:900;margin-bottom:8px;color:var(--acc)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+label.chk{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 12px;border:2px solid var(--line);border-radius:999px;cursor:pointer;font-size:15px;font-weight:600;user-select:none}
+label.chk input{width:18px;height:18px;min-height:0;accent-color:var(--br);margin:0}
+label.chk:has(input:checked){background:var(--ye);border-color:var(--ye);color:#3b2c1e;font-weight:800}
+.other{margin-top:8px}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .primary{font-size:17px;padding:12px 28px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{display:none;text-align:center;padding:50px 16px}
+.done.show{display:block}
+.done h2{font-size:32px;font-weight:900;margin-bottom:8px}
+.done .flower{font-size:0;width:80px;height:80px;margin:0 auto 14px;background:url(/assets/icon.png) center/contain no-repeat}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img src="/assets/logo.png" alt="Тәп-тәтті bakery &amp; cafe" width="96" height="83">
+  <div><h1>Бракераж продукции</h1><p>Органолептическая проверка в цехе</p></div>
+</div></header>
+
+<main class="wrap">
+<div class="done" id="done" role="status">
+  <div class="flower"></div>
+  <h2>Спасибо, проверка сохранена!</h2>
+  <p id="doneText"></p>
+  <button class="primary" id="again" type="button">Новая проверка</button>
+</div>
+
+<form id="form" novalidate>
+<div class="sec">
+  <h2>1. Изделие</h2>
+  <label class="f"><span>Наименование продукции: начните вводить или выберите из списка</span>
+    <div class="combo"><input id="product" autocomplete="off" placeholder="Например: Тирамису, эклер, батон…" role="combobox" aria-expanded="false" aria-controls="plist"><div class="list" id="plist" role="listbox"></div></div>
+  </label>
+  <div class="cats" id="cats"></div>
+  <div class="picked" id="picked"></div>
+</div>
+
+<div class="sec">
+  <h2>2. Дата и время</h2>
+  <div class="grid">
+    <label class="f"><span>Изготовление продукции</span><input type="datetime-local" id="made"></label>
+    <label class="f"><span>Снятие бракеража</span><input type="datetime-local" id="checked"></label>
+  </div>
+  <p class="hint">Время снятия бракеража подставляется текущее, его можно поправить.</p>
+</div>
+
+<div class="sec">
+  <h2>3. Оценка и стандарт</h2>
+  <label class="f" style="margin-bottom:8px"><span>Результат органолептической оценки (по шкале баллов)</span></label>
+  <div class="score" id="score" role="radiogroup" aria-label="Балл"></div>
+  <div class="scale"><span><i style="background:var(--bad)"></i>0–4 плохо</span><span><i style="background:var(--mid)"></i>5–7 средне</span><span><i style="background:var(--ok)"></i>8–10 хорошо</span></div>
+  <div class="grid" style="margin-top:18px">
+    <label class="f"><span>Вес</span><div class="unit"><input id="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><em>г</em></div></label>
+    <label class="f"><span>Размер</span><div class="unit"><input id="size" type="text" inputmode="decimal" placeholder="напр. 18 или 10×6"><em>см</em></div></label>
+  </div>
+</div>
+
+<div class="sec">
+  <h2>4. Органолептика <small>отметьте подходящее</small></h2>
+  <div class="cols" id="cols"></div>
+</div>
+
+<div class="sec">
+  <h2>5. Комментарии и Ф.И.О.</h2>
+  <label class="f"><span>Комментарии / предложения (необязательно)</span><textarea id="comment" rows="3" placeholder="Что улучшить, замечания по партии…"></textarea></label>
+  <label class="f" style="margin-top:14px"><span>Ф.И.О. сотрудника</span><input id="fio" autocomplete="name" placeholder="Фамилия Имя Отчество"></label>
+  <label class="hp" aria-hidden="true">Сайт<input id="website" tabindex="-1" autocomplete="off"></label>
+</div>
+
+<div class="bar"><button class="primary" type="submit" id="save">Сохранить проверку</button><button class="ghost" type="button" id="clear">Очистить</button><span class="msg" id="msg" role="status"></span></div>
+</form>
+</main>
+
+<script src="/assets/survey.js"></script>
+</body>
+</html>

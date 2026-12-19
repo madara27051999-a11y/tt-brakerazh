@@ -1,0 +1,8 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+
+/admin/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store
