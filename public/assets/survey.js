@@ -58,11 +58,24 @@ pin.addEventListener("keydown", (e) => {
   } else if (e.key === "Enter" && plist.classList.contains("open")) {
     e.preventDefault();
     if (opts[active]) pick(opts[active].dataset.v); else if (opts.length === 1) pick(opts[0].dataset.v);
-  } else if (e.key === "Escape") open(false);
+  } else if (e.key === "Escape" || e.key === "Tab") open(false);
 });
-plist.addEventListener("pointerdown", (e) => { const o = e.target.closest("[data-v]"); if (o) { e.preventDefault(); pick(o.dataset.v); } });
-pin.addEventListener("blur", () => setTimeout(() => open(false), 150));
-function pick(v) { pin.value = v; open(false); updatePicked(); pin.blur(); $("made").focus(); }
+// Выбор — только по настоящему нажатию, а не при прокрутке списка пальцем
+let down = null;
+plist.addEventListener("mousedown", (e) => e.preventDefault()); // мышь: поле не теряет фокус
+plist.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, top: plist.scrollTop, el: e.target.closest("[data-v]") }; });
+plist.addEventListener("pointerup", (e) => {
+  const d = down; down = null;
+  if (!d || !d.el) return;
+  const moved = Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8 || Math.abs(plist.scrollTop - d.top) > 4;
+  if (!moved && e.target.closest("[data-v]") === d.el) pick(d.el.dataset.v);
+});
+plist.addEventListener("pointercancel", () => { down = null; }); // браузер начал прокрутку
+// Закрываем список только при касании вне поля и списка
+document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".combo")) open(false); });
+function pick(v) {
+  pin.value = v; open(false); updatePicked(); pin.blur(); // клавиатура прячется, календарь сам не открывается
+}
 $("cats").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   cat = b.dataset.c; renderCats(); pin.focus(); renderList(); open(true);
