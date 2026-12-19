@@ -13,9 +13,10 @@ let PRODUCTS = [];
 let cat = "Все", active = -1;
 
 $("score").innerHTML = [...Array(11).keys()].map((n) => `<label><input type="radio" name="score" id="s${n}" value="${n}"><span>${n}</span></label>`).join("");
-$("cols").innerHTML = GROUPS.map(([k, t, opts]) => `<div><h3>${t}</h3><div class="opts">${opts.map((o, j) =>
-  `<label class="chk"><input type="checkbox" id="${k}${j}" value="${esc(o)}">${esc(o)}</label>`).join("")}</div>
-  <input class="other" id="${k}Other" placeholder="Другое (свой вариант)"></div>`).join("");
+$("cols").innerHTML = GROUPS.map(([k, title, opts]) => `<div><h3 data-i18n>${esc(title)}</h3><div class="opts">${opts.map((o, j) =>
+  `<label class="chk"><input type="checkbox" id="${k}${j}" value="${esc(o)}"><span data-i18n>${esc(o)}</span></label>`).join("")}</div>
+  <input class="other" id="${k}Other" placeholder="Другое (свой вариант)" data-i18n-ph></div>`).join("");
+I18N.apply($("cols"));
 
 // ФИО запоминается на этом устройстве
 try { $("fio").value = localStorage.getItem("tt_fio") || ""; } catch {}
@@ -23,10 +24,10 @@ $("checked").value = localNow();
 
 function renderCats() {
   $("cats").innerHTML = ["Все", ...PRODUCTS.map((p) => p.category)].map((c) =>
-    `<button type="button" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
+    `<button type="button" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c === "Все" ? t("Все") : c)}</button>`).join("");
 }
 fetch("/api/products").then((r) => r.json()).then((d) => { PRODUCTS = Array.isArray(d) ? d : []; renderCats(); updatePicked(); })
-  .catch(() => { $("msg").textContent = "Не удалось загрузить ассортимент. Обновите страницу."; $("msg").className = "msg err"; });
+  .catch(() => { $("msg").textContent = t("Не удалось загрузить ассортимент. Обновите страницу."); $("msg").className = "msg err"; });
 
 const pin = $("product"), plist = $("plist");
 const allNames = () => PRODUCTS.flatMap((p) => p.items);
@@ -39,12 +40,12 @@ function renderList() {
     if (!m.length) continue;
     html += `<h4>${esc(category)}</h4>` + m.map((x) => `<div role="option" data-v="${esc(x)}" data-k="${k++}" aria-selected="${k - 1 === active}">${esc(x)}</div>`).join("");
   }
-  plist.innerHTML = html || '<p style="color:var(--mut);margin:0;padding:12px 14px">Ничего не найдено</p>';
+  plist.innerHTML = html || `<p style="color:var(--mut);margin:0;padding:12px 14px">${t("Ничего не найдено")}</p>`;
 }
 const open = (o) => { plist.classList.toggle("open", o); pin.setAttribute("aria-expanded", o); };
 function updatePicked() {
   const ok = allNames().includes(pin.value.trim());
-  $("picked").textContent = ok ? "✓ Выбрано: " + pin.value.trim() : "";
+  $("picked").textContent = ok ? "✓ " + t("Выбрано:") + " " + pin.value.trim() : "";
 }
 pin.addEventListener("focus", () => { active = -1; renderList(); open(true); });
 pin.addEventListener("input", () => { active = -1; renderList(); open(true); updatePicked(); });
@@ -93,7 +94,7 @@ function problems(r) {
   if (!r.weight || +r.weight <= 0) p.push("вес");
   if (!r.size) p.push("размер");
   if (!r.fio) p.push("Ф.И.О.");
-  return p;
+  return p.map((x) => t(x));
 }
 
 function resetForm() {
@@ -106,18 +107,19 @@ $("clear").onclick = resetForm;
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const r = collect(), p = problems(r);
-  if (p.length) { msg("Заполните: " + p.join(", "), "err"); return; }
-  msg("Сохраняю…"); $("save").disabled = true;
+  if (p.length) { msg(t("Заполните:") + " " + p.join(", "), "err"); return; }
+  msg(t("Сохраняю…")); $("save").disabled = true;
   try {
     const res = await fetch("/api/checks", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(r) });
     const d = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(d.error || "Ошибка сохранения");
+    if (!res.ok) throw new Error(t(d.error || "Ошибка сохранения"));
     try { localStorage.setItem("tt_fio", r.fio); } catch {}
-    $("doneText").textContent = `${r.product} · балл ${r.score}`;
+    $("doneText").textContent = `${r.product} · ${t("балл")} ${r.score}`;
     $("form").style.display = "none"; $("done").classList.add("show"); window.scrollTo({ top: 0 });
   } catch (err) {
-    msg(err.message === "Failed to fetch" ? "Нет связи с сервером. Проверьте интернет и попробуйте ещё раз." : err.message, "err");
+    msg(err.message === "Failed to fetch" || err.message === "Load failed" ? t("Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.") : err.message, "err");
   } finally { $("save").disabled = false; }
 });
+I18N.onChange(() => { renderCats(); updatePicked(); if (plist.classList.contains("open")) renderList(); msg(""); });
 $("again").onclick = () => { resetForm(); $("done").classList.remove("show"); $("form").style.display = ""; pin.focus(); };
 }

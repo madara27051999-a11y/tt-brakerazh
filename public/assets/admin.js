@@ -15,9 +15,9 @@ async function api(path, opts = {}) {
     body: opts.body ? JSON.stringify(opts.body) : undefined,
     credentials: "same-origin",
   });
-  if (res.status === 401 && path !== "login" && path !== "setup") { showLogin(); throw new Error("Нужно войти заново"); }
+  if (res.status === 401 && path !== "login" && path !== "setup") { showLogin(); throw new Error(t("Нужно войти заново")); }
   const d = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(d.error || "Ошибка " + res.status);
+  if (!res.ok) throw new Error(d.error ? t(d.error) : t("Ошибка") + " " + res.status);
   return d;
 }
 
@@ -58,7 +58,7 @@ async function showLogin() {
 }
 $("setupForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if ($("sPass").value !== $("sPass2").value) { say($("sMsg"), "Пароли не совпадают", "err"); return; }
+  if ($("sPass").value !== $("sPass2").value) { say($("sMsg"), t("Пароли не совпадают"), "err"); return; }
   $("sBtn").disabled = true; say($("sMsg"), "", "err");
   try {
     await api("setup", { method: "POST", body: { name: $("sName").value, login: $("sLogin").value.trim(), password: $("sPass").value } });
@@ -93,8 +93,9 @@ async function boot() {
   $("loginView").hidden = true; $("setupView").hidden = true; $("appView").hidden = false;
   $("who").textContent = `${ME.name || ME.login} · ${ME.login}`;
   const tabs = TABS.filter(([id, , p]) => (!p || can(p)) && !(id === "me" && ME.id === 0));
-  $("tabs").innerHTML = tabs.map(([id, t]) => `<button role="tab" data-t="${id}" aria-selected="false">${t}</button>`).join("");
+  $("tabs").innerHTML = tabs.map(([id, name]) => `<button role="tab" data-t="${id}" aria-selected="false">${t(name)}</button>`).join("");
   $("fExport").hidden = !can("export");
+  $("quick").innerHTML = QUICK.map(([q, d]) => `<button type="button" data-d="${d}">${t(q)}</button>`).join("");
   const want = location.hash.slice(1);
   show(tabs.some((t) => t[0] === want) ? want : tabs[0][0]);
 }
@@ -115,7 +116,7 @@ function show(id) {
 /* ---------- журнал ---------- */
 let jRows = [], jTotal = 0, jOpen = null, jTimer = null;
 const QUICK = [["Сегодня", 0], ["Вчера", 1], ["7 дней", 7], ["30 дней", 30], ["Всё время", -1]];
-$("quick").innerHTML = QUICK.map(([t, d]) => `<button type="button" data-d="${d}">${t}</button>`).join("");
+$("quick").innerHTML = QUICK.map(([q, d]) => `<button type="button" data-d="${d}">${t(q)}</button>`).join("");
 $("quick").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const d = +b.dataset.d, now = new Date();
@@ -140,7 +141,7 @@ async function loadCats() {
   try {
     const r = await fetch("/api/products").then((x) => x.json());
     const cur = $("fCat").value;
-    $("fCat").innerHTML = '<option value="">Все</option>' + r.map((g) => `<option>${esc(g.category)}</option>`).join("");
+    $("fCat").innerHTML = `<option value="">${t("Все")}</option>` + r.map((g) => `<option>${esc(g.category)}</option>`).join("");
     $("fCat").value = cur; loaded.cats = 1;
   } catch {}
 }
@@ -161,37 +162,37 @@ async function loadJournal(reset) {
 function renderStats(s) {
   const n = s.total || 0, pct = (x) => (n ? Math.round(((x || 0) / n) * 100) : 0);
   $("stats").innerHTML = [
-    ["s-total", n, "проверок"],
-    ["", s.avg ?? "—", "средний балл"],
-    ["", s.good || 0, `хорошо 8–10 · ${pct(s.good)}%`],
-    ["", s.mid || 0, `средне 5–7 · ${pct(s.mid)}%`],
-    ["", s.bad || 0, `плохо 0–4 · ${pct(s.bad)}%`],
-  ].map(([c, b, t], i) => `<div class="${c}" style="--c:${["", "var(--tq)", "var(--ok)", "var(--mid)", "var(--bad)"][i]}"><b style="${i > 1 ? "color:" + ["var(--ok)", "var(--mid)", "var(--bad)"][i - 2] : ""}">${esc(b)}</b><span>${esc(t)}</span></div>`).join("");
+    ["s-total", n, t("проверок")],
+    ["", s.avg ?? "—", t("средний балл")],
+    ["", s.good || 0, `${t("хорошо 8–10")} · ${pct(s.good)}%`],
+    ["", s.mid || 0, `${t("средне 5–7")} · ${pct(s.mid)}%`],
+    ["", s.bad || 0, `${t("плохо 0–4")} · ${pct(s.bad)}%`],
+  ].map(([c, b, lbl], i) => `<div class="${c}" style="--c:${["", "var(--tq)", "var(--ok)", "var(--mid)", "var(--bad)"][i]}"><b style="${i > 1 ? "color:" + ["var(--ok)", "var(--mid)", "var(--bad)"][i - 2] : ""}">${esc(b)}</b><span>${esc(lbl)}</span></div>`).join("");
   const maxN = Math.max(1, ...s.byDay.map((d) => d.n));
   $("days").innerHTML = s.byDay.length ? s.byDay.map((d) =>
     `<div class="brow"><span>${esc(fmtDay(d.day))}</span><div class="tr"><i style="width:${(d.n / maxN) * 100}%;background:${color(d.avg)}"></i></div><em>${d.n} · ${esc(d.avg)}</em></div>`).join("")
-    : '<p class="empty">Нет данных</p>';
+    : `<p class="empty">${t("Нет данных")}</p>`;
   $("weak").innerHTML = s.byProduct.length ? '<div class="weak">' + s.byProduct.map((r) =>
-    `<div class="brow"><span class="nm" title="${esc(r.product)}">${esc(r.product)}</span><em style="color:${color(r.avg)}">${esc(r.avg)}</em><span>${r.n} пров.${r.bad ? ` · <b style="color:var(--bad)">${r.bad} плох.</b>` : ""}</span></div>`).join("") + "</div>"
-    : '<p class="empty">Нет данных</p>';
+    `<div class="brow"><span class="nm" title="${esc(r.product)}">${esc(r.product)}</span><em style="color:${color(r.avg)}">${esc(r.avg)}</em><span>${r.n} ${t("пров.")}${r.bad ? ` · <b style="color:var(--bad)">${r.bad} ${t("плох.")}</b>` : ""}</span></div>`).join("") + "</div>"
+    : `<p class="empty">${t("Нет данных")}</p>`;
 }
 
 function renderRows() {
-  $("jCount").textContent = jTotal ? `показано ${jRows.length} из ${jTotal}` : "";
-  $("jEmpty").hidden = jRows.length > 0; $("jEmpty").textContent = "Проверок по этим условиям нет.";
+  $("jCount").textContent = jTotal ? t("показано {a} из {b}", { a: jRows.length, b: jTotal }) : "";
+  $("jEmpty").hidden = jRows.length > 0; $("jEmpty").textContent = t("Проверок по этим условиям нет.");
   $("jMore").hidden = jRows.length >= jTotal;
   $("jBody").innerHTML = jRows.map((r) => `<tr class="main" data-id="${r.id}">
     <td>${esc(fmt(r.made_at))}</td><td>${esc(fmt(r.checked_at))}</td>
     <td><b>${esc(r.product)}</b><br><small style="color:var(--mut)">${esc(r.category)}</small></td>
     <td><span class="badge" style="background:${color(r.score)}">${esc(r.score)}</span></td>
-    <td>${esc(String(r.weight).replace(".", ","))} г · ${esc(r.size)} см</td><td>${esc(r.fio)}</td>
-    <td>${can("delete") ? `<button class="danger" data-del="${r.id}" type="button">удалить</button>` : ""}</td></tr>
+    <td>${esc(String(r.weight).replace(".", ","))} ${t("г")} · ${esc(r.size)} ${t("см")}</td><td>${esc(r.fio)}</td>
+    <td>${can("delete") ? `<button class="danger" data-del="${r.id}" type="button">${t("удалить")}</button>` : ""}</td></tr>
     ${jOpen === r.id ? `<tr class="det"><td colspan="7">
-      <p><b>Внешний вид:</b> ${esc(r.look.join(", ") || "—")}</p>
-      <p><b>Вкус:</b> ${esc(r.taste.join(", ") || "—")}</p>
-      <p><b>Аромат:</b> ${esc(r.smell.join(", ") || "—")}</p>
-      <p><b>Комментарии/предложения:</b> ${esc(r.comment || "—")}</p>
-      <p style="color:var(--mut)">Запись № ${r.id}, отправлена ${esc(new Date(r.created_at).toLocaleString("ru-RU"))}</p></td></tr>` : ""}`).join("");
+      <p><b>${t("Внешний вид:")}</b> ${esc(r.look.map((x) => t(x)).join(", ") || "—")}</p>
+      <p><b>${t("Вкус:")}</b> ${esc(r.taste.map((x) => t(x)).join(", ") || "—")}</p>
+      <p><b>${t("Аромат:")}</b> ${esc(r.smell.map((x) => t(x)).join(", ") || "—")}</p>
+      <p><b>${t("Комментарии/предложения:")}</b> ${esc(r.comment || "—")}</p>
+      <p style="color:var(--mut)">${t("Запись № {id}, отправлена {d}", { id: r.id, d: esc(new Date(r.created_at).toLocaleString(I18N.lang === "kk" ? "kk-KZ" : "ru-RU")) })}</p></td></tr>` : ""}`).join("");
 }
 $("jMore").onclick = () => loadJournal(false);
 $("jBody").addEventListener("click", async (e) => {
@@ -199,8 +200,8 @@ $("jBody").addEventListener("click", async (e) => {
   if (del) {
     const r = jRows.find((x) => x.id === +del.dataset.del);
     await dialog({
-      title: "Удалить запись?", ok: "Удалить", danger: true,
-      body: `<p>${esc(r.product)}, ${esc(fmt(r.checked_at))}, ${esc(r.fio)}. Восстановить будет нельзя.</p>`,
+      title: t("Удалить запись?"), ok: t("Удалить"), danger: true,
+      body: `<p>${esc(r.product)}, ${esc(fmt(r.checked_at))}, ${esc(r.fio)}. ${t("Восстановить будет нельзя.")}</p>`,
       onOk: async () => { await api("checks/" + r.id, { method: "DELETE" }); loadJournal(true); },
     });
     return;
@@ -225,25 +226,25 @@ function renderProducts() {
     const items = PRODS.filter((p) => p.category_id === c.id && (!q || p.name.toLowerCase().includes(q)));
     if (q && !items.length) return "";
     return `<div class="cat"><div class="catHead"><h3>${esc(c.name)} <small>${items.length}</small></h3>
-      <button class="ghost" data-crename="${c.id}" type="button">Переименовать</button>
-      <button class="danger" data-cdel="${c.id}" type="button">удалить</button></div>
+      <button class="ghost" data-crename="${c.id}" type="button">${t("Переименовать")}</button>
+      <button class="danger" data-cdel="${c.id}" type="button">${t("удалить")}</button></div>
       ${items.map((p) => `<div class="prod${p.active ? "" : " off"}">
-        <span class="nm">${esc(p.name)}</span>${p.active ? "" : '<span class="tag">скрыто из опросника</span>'}
-        <select data-pmove="${p.id}" aria-label="Категория">${catOpts(p.category_id)}</select>
-        <button class="ghost" data-prename="${p.id}" type="button">Изменить</button>
-        <button class="ghost" data-ptoggle="${p.id}" type="button">${p.active ? "Скрыть" : "Показать"}</button>
-        <button class="danger" data-pdel="${p.id}" type="button">удалить</button></div>`).join("")}</div>`;
-  }).join("") || '<p class="empty">Ничего не найдено</p>';
+        <span class="nm">${esc(p.name)}</span>${p.active ? "" : `<span class="tag">${t("скрыто из опросника")}</span>`}
+        <select data-pmove="${p.id}" aria-label="${t("Категория")}">${catOpts(p.category_id)}</select>
+        <button class="ghost" data-prename="${p.id}" type="button">${t("Изменить")}</button>
+        <button class="ghost" data-ptoggle="${p.id}" type="button">${p.active ? t("Скрыть") : t("Показать")}</button>
+        <button class="danger" data-pdel="${p.id}" type="button">${t("удалить")}</button></div>`).join("")}</div>`;
+  }).join("") || `<p class="empty">${t("Ничего не найдено")}</p>`;
 }
 $("pSearch").addEventListener("input", renderProducts);
 $("pAdd").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { await api("products", { method: "POST", body: { name: $("pName").value, category_id: +$("pCat").value } }); say($("pMsg"), "✓ Добавлено: " + $("pName").value, "ok"); $("pName").value = ""; loaded.cats = 0; loadProducts(); }
+  try { await api("products", { method: "POST", body: { name: $("pName").value, category_id: +$("pCat").value } }); say($("pMsg"), "✓ " + t("Добавлено:") + " " + $("pName").value, "ok"); $("pName").value = ""; loaded.cats = 0; loadProducts(); }
   catch (err) { say($("pMsg"), err.message, "err"); }
 });
 $("cAdd").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { await api("categories", { method: "POST", body: { name: $("cName").value } }); say($("pMsg"), "✓ Категория добавлена", "ok"); $("cName").value = ""; loaded.cats = 0; loadProducts(); }
+  try { await api("categories", { method: "POST", body: { name: $("cName").value } }); say($("pMsg"), "✓ " + t("Категория добавлена"), "ok"); $("cName").value = ""; loaded.cats = 0; loadProducts(); }
   catch (err) { say($("pMsg"), err.message, "err"); }
 });
 $("pList").addEventListener("change", async (e) => {
@@ -260,32 +261,32 @@ $("pList").addEventListener("click", async (e) => {
   }
   if (d.prename) {
     const p = PRODS.find((x) => x.id === +d.prename);
-    await dialog({ title: "Изменить название", ok: "Сохранить", body: `<label class="f"><span>Название</span><input id="dIn" value="${esc(p.name)}"></label>`,
+    await dialog({ title: t("Изменить название"), ok: t("Сохранить"), body: `<label class="f"><span>${t("Название")}</span><input id="dIn" value="${esc(p.name)}"></label>`,
       onOk: async () => { await api("products/" + p.id, { method: "PATCH", body: { name: $("dIn").value } }); loadProducts(); } });
   }
   if (d.pdel) {
     const p = PRODS.find((x) => x.id === +d.pdel);
-    await dialog({ title: "Удалить изделие?", ok: "Удалить", danger: true,
-      body: `<p>«${esc(p.name)}» пропадёт из списка. Старые записи журнала сохранятся. Если изделие временно не выпускается, лучше нажать «Скрыть».</p>`,
+    await dialog({ title: t("Удалить изделие?"), ok: t("Удалить"), danger: true,
+      body: `<p>«${esc(p.name)}» ${t("пропадёт из списка. Старые записи журнала сохранятся. Если изделие временно не выпускается, лучше нажать «Скрыть».")}</p>`,
       onOk: async () => { await api("products/" + p.id, { method: "DELETE" }); loadProducts(); } });
   }
   if (d.crename) {
     const c = CATS.find((x) => x.id === +d.crename);
-    await dialog({ title: "Переименовать категорию", ok: "Сохранить", body: `<label class="f"><span>Название</span><input id="dIn" value="${esc(c.name)}"></label>`,
+    await dialog({ title: t("Переименовать категорию"), ok: t("Сохранить"), body: `<label class="f"><span>${t("Название")}</span><input id="dIn" value="${esc(c.name)}"></label>`,
       onOk: async () => { await api("categories/" + c.id, { method: "PATCH", body: { name: $("dIn").value } }); loaded.cats = 0; loadProducts(); } });
   }
   if (d.cdel) {
     const c = CATS.find((x) => x.id === +d.cdel);
-    await dialog({ title: "Удалить категорию?", ok: "Удалить", danger: true, body: `<p>«${esc(c.name)}». Удалить можно только пустую категорию.</p>`,
+    await dialog({ title: t("Удалить категорию?"), ok: t("Удалить"), danger: true, body: `<p>«${esc(c.name)}». ${t("Удалить можно только пустую категорию.")}</p>`,
       onOk: async () => { await api("categories/" + c.id, { method: "DELETE" }); loaded.cats = 0; loadProducts(); } });
   }
 });
 
 /* ---------- сотрудники ---------- */
 let USERS = [];
-const permBoxes = (prefix, selected = []) => Object.entries(ME.allPerms).map(([k, t]) => {
+const permBoxes = (prefix, selected = []) => Object.entries(ME.allPerms).map(([k, label]) => {
   const mine = can(k);
-  return `<label${mine ? "" : ' title="Этого права нет у вас"'}><input type="checkbox" name="${prefix}" value="${k}"${selected.includes(k) ? " checked" : ""}${mine ? "" : " disabled"}> ${esc(t)}</label>`;
+  return `<label${mine ? "" : ` title="${t("Этого права нет у вас")}"`}><input type="checkbox" name="${prefix}" value="${k}"${selected.includes(k) ? " checked" : ""}${mine ? "" : " disabled"}> ${esc(t(label))}</label>`;
 }).join("");
 const genPass = () => {
   const a = "abcdefghjkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(8));
@@ -294,19 +295,19 @@ const genPass = () => {
 $("uGen").onclick = () => { $("uPass").value = genPass(); };
 
 async function loadStaff() {
-  $("uPerms").innerHTML = "<legend>Права доступа</legend>" + permBoxes("np", ["journal"]);
+  $("uPerms").innerHTML = `<legend>${t("Права доступа")}</legend>` + permBoxes("np", ["journal"]);
   try { USERS = await api("users"); renderStaff(); } catch (err) { say($("uMsg"), err.message, "err"); }
 }
 function renderStaff() {
   $("uCount").textContent = USERS.length ? `${USERS.length}` : "";
   $("uList").innerHTML = USERS.length ? USERS.map((u) => `<div class="user${u.active ? "" : " off"}">
-    <span class="av" aria-hidden="true">${esc((u.name || u.login).trim().charAt(0).toUpperCase())}</span><div><h3>${esc(u.name)}${u.is_super ? ' <span class="tag">главный администратор</span>' : ""}${u.active ? "" : ' <span class="tag">заблокирован</span>'}</h3><div class="lg">логин: ${esc(u.login)}</div>
-    <div class="pl">${u.perms.length ? u.perms.map((p) => `<span>${esc(ME.allPerms[p])}</span>`).join("") : '<span style="background:var(--line);color:var(--mut)">без прав</span>'}</div></div>
-    ${u.is_super ? "" : `<div class="acts"><button class="ghost" data-uedit="${u.id}" type="button">Права и ФИО</button>
-      <button class="ghost" data-upass="${u.id}" type="button">Новый пароль</button>
-      <button class="ghost" data-ublock="${u.id}" type="button">${u.active ? "Заблокировать" : "Разблокировать"}</button>
-      <button class="danger" data-udel="${u.id}" type="button">удалить</button></div>`}</div>`).join("")
-    : '<p class="empty">Сотрудников пока нет. Создайте первого выше.</p>';
+    <span class="av" aria-hidden="true">${esc((u.name || u.login).trim().charAt(0).toUpperCase())}</span><div><h3>${esc(u.name)}${u.is_super ? ` <span class="tag">${t("главный администратор")}</span>` : ""}${u.active ? "" : ' <span class="tag">заблокирован</span>'}</h3><div class="lg">логин: ${esc(u.login)}</div>
+    <div class="pl">${u.perms.length ? u.perms.map((p) => `<span>${esc(t(ME.allPerms[p]))}</span>`).join("") : `<span style="background:var(--line);color:var(--mut)">${t("без прав")}</span>`}</div></div>
+    ${u.is_super ? "" : `<div class="acts"><button class="ghost" data-uedit="${u.id}" type="button">${t("Права и ФИО")}</button>
+      <button class="ghost" data-upass="${u.id}" type="button">${t("Новый пароль")}</button>
+      <button class="ghost" data-ublock="${u.id}" type="button">${u.active ? t("Заблокировать") : t("Разблокировать")}</button>
+      <button class="danger" data-udel="${u.id}" type="button">${t("удалить")}</button></div>`}</div>`).join("")
+    : `<p class="empty">${t("Сотрудников пока нет. Создайте первого выше.")}</p>`;
 }
 $("uAdd").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -314,7 +315,7 @@ $("uAdd").addEventListener("submit", async (e) => {
   const login = $("uLogin").value.trim().toLowerCase(), pass = $("uPass").value;
   try {
     await api("users", { method: "POST", body: { name: $("uName").value, login, password: pass, perms } });
-    say($("uMsg"), `✓ Создан. Передайте сотруднику: логин «${login}», пароль «${pass}», ссылка ${location.origin}/admin`, "ok");
+    say($("uMsg"), "✓ " + t("Создан. Передайте сотруднику: логин «{l}», пароль «{p}», ссылка {u}", { l: login, p: pass, u: location.origin + "/admin" }), "ok");
     $("uName").value = $("uLogin").value = $("uPass").value = "";
     loadStaff();
   } catch (err) { say($("uMsg"), err.message, "err"); }
@@ -324,8 +325,8 @@ $("uList").addEventListener("click", async (e) => {
   const d = b.dataset, u = USERS.find((x) => x.id === +(d.uedit || d.upass || d.ublock || d.udel));
   if (!u) return;
   if (d.uedit) {
-    await dialog({ title: "Права сотрудника", ok: "Сохранить",
-      body: `<label class="f"><span>Ф.И.О.</span><input id="dName" value="${esc(u.name)}"></label><fieldset class="perms"><legend>Права доступа</legend>${permBoxes("ep", u.perms)}</fieldset>`,
+    await dialog({ title: t("Права сотрудника"), ok: t("Сохранить"),
+      body: `<label class="f"><span>${t("Ф.И.О.")}</span><input id="dName" value="${esc(u.name)}"></label><fieldset class="perms"><legend>${t("Права доступа")}</legend>${permBoxes("ep", u.perms)}</fieldset>`,
       onOk: async () => {
         const perms = [...document.querySelectorAll("input[name=ep]:checked")].map((x) => x.value);
         await api("users/" + u.id, { method: "PATCH", body: { name: $("dName").value, perms } }); loadStaff();
@@ -333,15 +334,15 @@ $("uList").addEventListener("click", async (e) => {
   }
   if (d.upass) {
     const np = genPass();
-    await dialog({ title: "Новый пароль для " + u.name, ok: "Сохранить пароль",
-      body: `<label class="f"><span>Пароль (мин. 6 символов)</span><input id="dPass" value="${np}" autocomplete="new-password"></label><p class="hint">Сотрудник выйдет со всех устройств. Передайте ему новый пароль.</p>`,
-      onOk: async () => { await api("users/" + u.id, { method: "PATCH", body: { password: $("dPass").value } }); say($("uMsg"), `✓ Новый пароль для «${u.login}»: ${$("dPass").value}`, "ok"); loadStaff(); } });
+    await dialog({ title: t("Новый пароль для {n}", { n: u.name }), ok: t("Сохранить пароль"),
+      body: `<label class="f"><span>${t("Пароль (мин. 6 символов)")}</span><input id="dPass" value="${np}" autocomplete="new-password"></label><p class="hint">${t("Сотрудник выйдет со всех устройств. Передайте ему новый пароль.")}</p>`,
+      onOk: async () => { await api("users/" + u.id, { method: "PATCH", body: { password: $("dPass").value } }); say($("uMsg"), "✓ " + t("Новый пароль для «{l}»: {p}", { l: u.login, p: $("dPass").value }), "ok"); loadStaff(); } });
   }
   if (d.ublock) {
     try { await api("users/" + u.id, { method: "PATCH", body: { active: !u.active } }); loadStaff(); } catch (err) { say($("uMsg"), err.message, "err"); }
   }
   if (d.udel) {
-    await dialog({ title: "Удалить сотрудника?", ok: "Удалить", danger: true, body: `<p>${esc(u.name)} (${esc(u.login)}) больше не сможет войти. Его проверки в журнале останутся.</p>`,
+    await dialog({ title: t("Удалить сотрудника?"), ok: t("Удалить"), danger: true, body: `<p>${esc(u.name)} (${esc(u.login)}) ${t("больше не сможет войти. Его проверки в журнале останутся.")}</p>`,
       onOk: async () => { await api("users/" + u.id, { method: "DELETE" }); loadStaff(); } });
   }
 });
@@ -349,7 +350,7 @@ $("uList").addEventListener("click", async (e) => {
 /* ---------- мой пароль ---------- */
 $("meForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { await api("password", { method: "POST", body: { old: $("meOld").value, password: $("meNew").value } }); $("meOld").value = $("meNew").value = ""; say($("meMsg"), "✓ Пароль изменён", "ok"); }
+  try { await api("password", { method: "POST", body: { old: $("meOld").value, password: $("meNew").value } }); $("meOld").value = $("meNew").value = ""; say($("meMsg"), "✓ " + t("Пароль изменён"), "ok"); }
   catch (err) { say($("meMsg"), err.message, "err"); }
 });
 
@@ -368,8 +369,8 @@ function drawQr() {
     g.beginPath(); g.roundRect(x0, y0, w, h, r); g.fill();
     if (logo.complete && logo.naturalWidth) { const lw = 520, lh = lw * logo.naturalHeight / logo.naturalWidth; g.drawImage(logo, (W - lw) / 2, 20, lw, lh); }
     g.fillStyle = "#4a3826"; g.textAlign = "center";
-    g.font = "900 78px Nunito, sans-serif"; g.fillText("Бракераж продукции", W / 2, y0 + 120);
-    g.font = "700 40px Nunito, sans-serif"; g.fillText("Наведите камеру телефона на код", W / 2, y0 + 185);
+    g.font = "900 78px Nunito, sans-serif"; g.fillText(t("Бракераж продукции"), W / 2, y0 + 120);
+    g.font = "700 40px Nunito, sans-serif"; g.fillText(t("Наведите камеру телефона на код"), W / 2, y0 + 185);
     const qr = qrcode(0, "M"); qr.addData(surveyUrl); qr.make();
     const n = qr.getModuleCount(), size = 700, cell = Math.floor(size / n), real = cell * n;
     const qx = (W - real) / 2, qy = y0 + 240;
@@ -386,7 +387,7 @@ function drawQr() {
 }
 $("qrDl").onclick = () => { const a = document.createElement("a"); a.href = $("qrCanvas").toDataURL("image/png"); a.download = "QR-brakerazh.png"; a.click(); };
 $("qrPrint").onclick = () => { $("printArea").innerHTML = `<img src="${$("qrCanvas").toDataURL("image/png")}" alt="">`; setTimeout(() => print(), 100); };
-$("qrCopy").onclick = async () => { try { await navigator.clipboard.writeText(surveyUrl); $("qrCopy").textContent = "Скопировано ✓"; } catch { $("qrCopy").textContent = "Не удалось"; } setTimeout(() => ($("qrCopy").textContent = "Копировать ссылку"), 2000); };
+$("qrCopy").onclick = async () => { try { await navigator.clipboard.writeText(surveyUrl); $("qrCopy").textContent = t("Скопировано") + " ✓"; } catch { $("qrCopy").textContent = t("Не удалось"); } setTimeout(() => ($("qrCopy").textContent = t("Копировать ссылку")), 2000); };
 
 // подписи колонок для мобильной таблицы
 new MutationObserver(() => {
@@ -396,5 +397,15 @@ new MutationObserver(() => {
   }
 }).observe(document.body, { childList: true, subtree: true });
 
+I18N.onChange(() => {
+  if (!ME) return;
+  const cur = document.querySelector("#tabs [aria-selected=true]")?.dataset.t;
+  const tabs = TABS.filter(([id, , p]) => (!p || can(p)) && !(id === "me" && ME.id === 0));
+  $("tabs").innerHTML = tabs.map(([id, name]) => `<button role="tab" data-t="${id}" aria-selected="${id === cur}">${t(name)}</button>`).join("");
+  $("quick").innerHTML = QUICK.map(([q, d]) => `<button type="button" data-d="${d}">${t(q)}</button>`).join("");
+  if (ME.id !== 0 || true) $("who").textContent = `${ME.name || ME.login} · ${ME.login}`;
+  loaded.cats = 0; loaded.qr = 0;
+  if (cur) show(cur);
+});
 boot();
 }

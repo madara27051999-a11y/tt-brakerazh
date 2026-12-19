@@ -56,68 +56,72 @@ label.chk:has(input:checked){background:var(--ye);border-color:var(--br);color:#
 .done p{font-size:18px;font-weight:700;color:var(--mut);margin:0 0 22px}
 .done .flower{width:110px;height:110px;margin:0 auto;background:var(--flower) center/contain no-repeat;animation:pop .5s ease-out}
 @keyframes pop{0%{transform:scale(.3) rotate(-60deg);opacity:0}70%{transform:scale(1.1) rotate(8deg)}100%{transform:none;opacity:1}}
+.grow{flex:1}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <img src="/assets/logo.png" alt="Тәп-тәтті bakery &amp; cafe" width="96" height="83">
-  <h1>Бракераж продукции</h1>
+  <h1 class="grow"><span data-i18n>Бракераж продукции</span></h1>
+  <div class="lang" role="group" aria-label="Тіл / Язык"><button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kk" aria-pressed="false">Қаз</button></div>
 </div></header>
 
 <main class="wrap">
 <div class="done sec" id="done" role="status">
   <div class="flower"></div>
-  <h2>Спасибо, проверка сохранена!</h2>
+  <h2><span data-i18n>Спасибо, проверка сохранена!</span></h2>
   <p id="doneText"></p>
-  <button class="primary" id="again" type="button">Новая проверка</button>
+  <button class="primary" id="again" type="button"><span data-i18n>Новая проверка</span></button>
 </div>
 
 <form id="form" novalidate>
 <div class="sec">
-  <h2><span class="n">1</span>Изделие</h2>
-  <label class="f"><span>Наименование продукции: начните вводить или выберите из списка</span>
-    <div class="combo"><input id="product" autocomplete="off" placeholder="Например: Тирамису, эклер, батон…" role="combobox" aria-expanded="false" aria-controls="plist"><div class="list" id="plist" role="listbox"></div></div>
+  <h2><span class="n">1</span><span data-i18n>Изделие</span></h2>
+  <label class="f"><span><span data-i18n>Наименование продукции: начните вводить или выберите из списка</span></span>
+    <div class="combo"><input id="product" autocomplete="off" placeholder="Например: Тирамису, эклер, батон…" data-i18n-ph role="combobox" aria-expanded="false" aria-controls="plist"><div class="list" id="plist" role="listbox"></div></div>
   </label>
   <div class="cats" id="cats"></div>
   <div class="picked" id="picked"></div>
 </div>
 
 <div class="sec">
-  <h2><span class="n">2</span>Дата и время</h2>
+  <h2><span class="n">2</span><span data-i18n>Дата и время</span></h2>
   <div class="grid">
-    <label class="f"><span>Изготовление продукции</span><input type="datetime-local" id="made"></label>
-    <label class="f"><span>Снятие бракеража</span><input type="datetime-local" id="checked"></label>
+    <label class="f"><span><span data-i18n>Изготовление продукции</span></span><input type="datetime-local" id="made"></label>
+    <label class="f"><span><span data-i18n>Снятие бракеража</span></span><input type="datetime-local" id="checked"></label>
   </div>
-  <p class="hint">Время снятия бракеража подставляется текущее, его можно поправить.</p>
+  <p class="hint"><span data-i18n>Время снятия бракеража подставляется текущее, его можно поправить.</span></p>
 </div>
 
 <div class="sec">
-  <h2><span class="n">3</span>Оценка и стандарт</h2>
-  <label class="f" style="margin-bottom:8px"><span>Результат органолептической оценки (по шкале баллов)</span></label>
-  <div class="score" id="score" role="radiogroup" aria-label="Балл"></div>
-  <div class="scale"><span><i style="background:var(--bad)"></i>0–4 плохо</span><span><i style="background:var(--mid)"></i>5–7 средне</span><span><i style="background:var(--ok)"></i>8–10 хорошо</span></div>
+  <h2><span class="n">3</span><span data-i18n>Оценка и стандарт</span></h2>
+  <label class="f" style="margin-bottom:8px"><span><span data-i18n>Результат органолептической оценки (по шкале баллов)</span></span></label>
+  <div class="score" id="score" role="radiogroup" aria-label="Балл" data-i18n-label></div>
+  <div class="scale"><span><i style="background:var(--bad)"></i><span data-i18n>0–4 плохо</span></span><span><i style="background:var(--mid)"></i><span data-i18n>5–7 средне</span></span><span><i style="background:var(--ok)"></i><span data-i18n>8–10 хорошо</span></span></div>
   <div class="grid" style="margin-top:18px">
-    <label class="f"><span>Вес</span><div class="unit"><input id="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><em>г</em></div></label>
-    <label class="f"><span>Размер</span><div class="unit"><input id="size" type="text" inputmode="decimal" placeholder="напр. 18 или 10×6"><em>см</em></div></label>
+    <label class="f"><span><span data-i18n>Вес</span></span><div class="unit"><input id="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="0"><em><span data-i18n>г</span></em></div></label>
+    <label class="f"><span><span data-i18n>Размер</span></span><div class="unit"><input id="size" type="text" inputmode="decimal" placeholder="напр. 18 или 10×6" data-i18n-ph><em><span data-i18n>см</span></em></div></label>
   </div>
 </div>
 
 <div class="sec">
-  <h2><span class="n">4</span>Органолептика <small>отметьте подходящее</small></h2>
+  <h2><span class="n">4</span><span data-i18n>Органолептика</span> <small><span data-i18n>отметьте подходящее</span></small></h2>
   <div class="cols" id="cols"></div>
 </div>
 
 <div class="sec">
-  <h2><span class="n">5</span>Комментарии и Ф.И.О.</h2>
-  <label class="f"><span>Комментарии / предложения (необязательно)</span><textarea id="comment" rows="3" placeholder="Что улучшить, замечания по партии…"></textarea></label>
-  <label class="f" style="margin-top:14px"><span>Ф.И.О. сотрудника</span><input id="fio" autocomplete="name" placeholder="Фамилия Имя Отчество"></label>
-  <label class="hp" aria-hidden="true">Сайт<input id="website" tabindex="-1" autocomplete="off"></label>
+  <h2><span class="n">5</span><span data-i18n>Комментарии и Ф.И.О.</span></h2>
+  <label class="f"><span><span data-i18n>Комментарии / предложения (необязательно)</span></span><textarea id="comment" rows="3" placeholder="Что улучшить, замечания по партии…" data-i18n-ph></textarea></label>
+  <label class="f" style="margin-top:14px"><span><span data-i18n>Ф.И.О. сотрудника</span></span><input id="fio" autocomplete="name" placeholder="Фамилия Имя Отчество" data-i18n-ph></label>
+  <label class="hp" aria-hidden="true"><span data-i18n>Сайт</span><input id="website" tabindex="-1" autocomplete="off"></label>
 </div>
 
-<div class="bar"><button class="primary" type="submit" id="save">Сохранить проверку</button><button class="ghost" type="button" id="clear">Очистить</button><span class="msg" id="msg" role="status"></span></div>
+<div class="bar"><button class="primary" type="submit" id="save"><span data-i18n>Сохранить проверку</span></button><button class="ghost" type="button" id="clear"><span data-i18n>Очистить</span></button><span class="msg" id="msg" role="status"></span></div>
 </form>
 </main>
 
+<script src="/assets/i18n-kk.js"></script>
+<script src="/assets/i18n-core.js"></script>
 <script src="/assets/survey.js"></script>
 </body>
 </html>

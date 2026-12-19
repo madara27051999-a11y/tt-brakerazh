@@ -113,3 +113,6 @@ fieldset.perms input{width:20px;height:20px;min-height:0;accent-color:var(--br)}
   @page{size:A4;margin:0}
 }
 header.top{background-size:0,22px,26px}
+.loginLang{position:fixed;top:14px;right:14px;z-index:10}
+#appView:not([hidden]) ~ .loginLang,body:has(#appView:not([hidden])) .loginLang{display:none}
+header.top .wrap{row-gap:10px}

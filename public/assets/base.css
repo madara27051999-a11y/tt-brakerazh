@@ -11,6 +11,9 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{line-height:1.1;margin:0}
 input,select,textarea,button{font:inherit;color:inherit}
+input[type=date],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:start;line-height:1.3}
+input::-webkit-date-and-time-value{text-align:start;min-height:1.3em}
+input::-webkit-datetime-edit{padding:0}
 input,select,textarea{font-size:16px;border:2px solid var(--line);background:var(--soft);border-radius:14px;padding:11px 14px;min-height:48px;width:100%;transition:border-color .15s,background .15s,box-shadow .15s}
 input:hover,select:hover,textarea:hover{border-color:light-dark(#b9e3e7,#33504f)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--tq);background:var(--card);box-shadow:0 0 0 4px rgb(3 178 192 / .15)}
@@ -28,13 +31,13 @@ main.wrap{padding-top:24px;padding-bottom:40px}
 .danger{background:none;color:var(--bad);text-decoration:underline;padding:4px 6px;min-height:32px;font-weight:700;border-radius:8px}
 
 /* шапка: бирюза с волнистым краем, как у салфетки под тортом */
-header.top{background-color:var(--tq);color:#fff;position:relative;padding-bottom:18px;
-  -webkit-mask:radial-gradient(14px at 50% 100%,#0000 97%,#000) 50% 100%/28px 100% repeat-x;
-          mask:radial-gradient(14px at 50% 100%,#0000 97%,#000) 50% 100%/28px 100% repeat-x;
+header.top{background-color:var(--tq);color:#fff;position:relative;padding-bottom:6px;margin-bottom:14px;
   background-image:var(--flower),var(--flower),var(--flower);background-repeat:no-repeat;
   background-size:34px,22px,26px;background-position:right 9% top 22px,right 22% bottom 38px,right 3% bottom 52px}
+header.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:14px;
+  background:radial-gradient(circle at 50% 0,var(--tq) 13px,transparent 14px) 50% 0/28px 14px repeat-x}
 header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:14px;padding-bottom:10px}
-header.top img{height:96px;width:auto;display:block;filter:drop-shadow(0 3px 0 rgb(74 56 38 / .25))}
+header.top img{height:96px;width:auto;flex:none;display:block;filter:drop-shadow(0 3px 0 rgb(74 56 38 / .25))}
 header.top h1{font-size:clamp(28px,5vw,44px);font-weight:900;color:#fff;letter-spacing:-.01em;text-shadow:0 3px 0 var(--br)}
 header.top p{margin:4px 0 0;color:#e8fbfd;font-weight:700}
 @media(max-width:600px){header.top{background-size:0,0,0}header.top img{height:76px}}
@@ -49,3 +52,18 @@ label.f>span{display:block;margin-bottom:6px;color:var(--mut)}
 .hint{font-size:13px;color:var(--mut);margin:8px 0 0}
 .msg{font-weight:800}.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* переключатель языка */
+.lang{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgb(255 255 255 / .22);flex:none}
+.lang button{min-height:36px;padding:4px 14px;font-size:14px;font-weight:900;color:#fff;background:transparent;box-shadow:none}
+.lang button[aria-pressed=true]{background:#fff;color:var(--br)}
+.lang.dark{background:var(--soft);border:2px solid var(--line)}
+.lang.dark button{color:var(--mut)}
+.lang.dark button[aria-pressed=true]{background:var(--tq);color:#fff}
+header.top .grow{flex:1}
+@media(max-width:700px){
+  header.top .wrap{gap:10px 12px}
+  header.top .grow{order:5;flex-basis:100%}
+  header.top .lang{margin-left:auto}
+  header.top h1{font-size:30px}
+}

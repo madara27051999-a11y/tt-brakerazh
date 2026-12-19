@@ -13,15 +13,16 @@
 </head>
 <body>
 
+<div class="lang loginLang" role="group" aria-label="Тіл / Язык" id="loginLang"><button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kk" aria-pressed="false">Қаз</button></div>
 <!-- Вход -->
 <section id="loginView" class="login" hidden>
   <form id="loginForm" class="loginBox" novalidate>
     <div class="loginHead"><img src="/assets/logo.png" alt="Тәп-тәтті" width="140" height="121"></div>
-    <h1>Административная панель</h1>
-    <p class="hint" style="margin:-6px 0 0;text-align:center">Бракераж продукции</p>
-    <label class="f"><span>Логин</span><input id="lLogin" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-    <label class="f"><span>Пароль</span><input id="lPass" type="password" autocomplete="current-password"></label>
-    <button class="primary" type="submit" id="lBtn">Войти</button>
+    <h1><span data-i18n>Административная панель</span></h1>
+    <p class="hint" style="margin:-6px 0 0;text-align:center"><span data-i18n>Бракераж продукции</span></p>
+    <label class="f"><span><span data-i18n>Логин</span></span><input id="lLogin" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label class="f"><span><span data-i18n>Пароль</span></span><input id="lPass" type="password" autocomplete="current-password"></label>
+    <button class="primary" type="submit" id="lBtn"><span data-i18n>Войти</span></button>
     <p class="msg err" id="lMsg" role="alert"></p>
   </form>
 </section>
@@ -30,13 +31,13 @@
 <section id="setupView" class="login" hidden>
   <form id="setupForm" class="loginBox" novalidate>
     <div class="loginHead"><img src="/assets/logo.png" alt="Тәп-тәтті" width="140" height="121"></div>
-    <h1>Первый запуск</h1>
-    <p class="hint" style="margin:0;text-align:center">Создайте главного администратора. Этот логин и пароль будут только у вас.</p>
-    <label class="f"><span>Ф.И.О.</span><input id="sName" autocomplete="name"></label>
-    <label class="f"><span>Логин (латиница)</span><input id="sLogin" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-    <label class="f"><span>Пароль (минимум 8 символов)</span><input id="sPass" type="password" autocomplete="new-password"></label>
-    <label class="f"><span>Пароль ещё раз</span><input id="sPass2" type="password" autocomplete="new-password"></label>
-    <button class="primary" type="submit" id="sBtn">Создать и войти</button>
+    <h1><span data-i18n>Первый запуск</span></h1>
+    <p class="hint" style="margin:0;text-align:center"><span data-i18n>Создайте главного администратора. Этот логин и пароль будут только у вас.</span></p>
+    <label class="f"><span><span data-i18n>Ф.И.О.</span></span><input id="sName" autocomplete="name"></label>
+    <label class="f"><span><span data-i18n>Логин (латиница)</span></span><input id="sLogin" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label class="f"><span><span data-i18n>Пароль (минимум 8 символов)</span></span><input id="sPass" type="password" autocomplete="new-password"></label>
+    <label class="f"><span><span data-i18n>Пароль ещё раз</span></span><input id="sPass2" type="password" autocomplete="new-password"></label>
+    <button class="primary" type="submit" id="sBtn"><span data-i18n>Создать и войти</span></button>
     <p class="msg err" id="sMsg" role="alert"></p>
   </form>
 </section>
@@ -45,8 +46,9 @@
 <section id="appView" hidden>
 <header class="top"><div class="wrap">
   <img src="/assets/logo.png" alt="Тәп-тәтті" width="96" height="83">
-  <div class="grow"><h1>Административная панель</h1><p id="who"></p></div>
-  <button class="ghost light" id="logout" type="button">Выйти</button>
+  <div class="grow"><h1><span data-i18n>Административная панель</span></h1><p id="who"></p></div>
+  <div class="lang" role="group" aria-label="Тіл / Язык"><button type="button" data-lang="ru" aria-pressed="true">Рус</button><button type="button" data-lang="kk" aria-pressed="false">Қаз</button></div>
+  <button class="ghost light" id="logout" type="button"><span data-i18n>Выйти</span></button>
 </div>
 <nav class="tabs wrap" id="tabs" role="tablist"></nav>
 </header>
@@ -56,68 +58,68 @@
 <!-- Журнал -->
 <section class="view" id="v-journal" hidden>
   <div class="filters">
-    <label class="f"><span>С даты</span><input type="date" id="fFrom"></label>
-    <label class="f"><span>По дату</span><input type="date" id="fTo"></label>
-    <label class="f"><span>Категория</span><select id="fCat"><option value="">Все</option></select></label>
-    <label class="f"><span>Оценка</span><select id="fBand"><option value="">Любая</option><option value="bad">0–4 плохо</option><option value="mid">5–7 средне</option><option value="good">8–10 хорошо</option></select></label>
-    <label class="f wide"><span>Поиск: изделие, Ф.И.О., комментарий</span><input id="fQ" placeholder="Например: эклер или Иванова"></label>
-    <div class="fBtns"><button class="ghost" id="fReset" type="button">Сбросить</button><button class="primary" id="fExport" type="button" hidden>Скачать Excel</button></div>
+    <label class="f"><span><span data-i18n>С даты</span></span><input type="date" id="fFrom"></label>
+    <label class="f"><span><span data-i18n>По дату</span></span><input type="date" id="fTo"></label>
+    <label class="f"><span><span data-i18n>Категория</span></span><select id="fCat"><option value="" data-i18n>Все</option></select></label>
+    <label class="f"><span><span data-i18n>Оценка</span></span><select id="fBand"><option value="" data-i18n>Любая</option><option value="bad" data-i18n>0–4 плохо</option><option value="mid" data-i18n>5–7 средне</option><option value="good" data-i18n>8–10 хорошо</option></select></label>
+    <label class="f wide"><span><span data-i18n>Поиск: изделие, Ф.И.О., комментарий</span></span><input id="fQ" placeholder="Например: эклер или Иванова" data-i18n-ph></label>
+    <div class="fBtns"><button class="ghost" id="fReset" type="button"><span data-i18n>Сбросить</span></button><button class="primary" id="fExport" type="button" hidden><span data-i18n>Скачать Excel</span></button></div>
   </div>
   <div class="quick" id="quick"></div>
 
   <div class="stats" id="stats"></div>
   <div class="two">
-    <div class="sec"><h2>По дням <small>последние 14 дней с проверками</small></h2><div id="days"></div></div>
-    <div class="sec"><h2>Слабые места <small>самый низкий средний балл</small></h2><div id="weak"></div></div>
+    <div class="sec"><h2><span data-i18n>По дням</span> <small><span data-i18n>последние 14 дней с проверками</span></small></h2><div id="days"></div></div>
+    <div class="sec"><h2><span data-i18n>Слабые места</span> <small><span data-i18n>самый низкий средний балл</span></small></h2><div id="weak"></div></div>
   </div>
 
   <div class="sec">
-    <h2>Проверки <small id="jCount"></small></h2>
+    <h2><span data-i18n>Проверки</span> <small id="jCount"></small></h2>
     <div class="scroll"><table class="jt stack">
-      <thead><tr><th>Изготовлено</th><th>Бракераж</th><th>Наименование</th><th>Балл</th><th>Вес / размер</th><th>Ф.И.О.</th><th></th></tr></thead>
+      <thead><tr><th><span data-i18n>Изготовлено</span></th><th><span data-i18n>Бракераж</span></th><th><span data-i18n>Наименование</span></th><th><span data-i18n>Балл</span></th><th><span data-i18n>Вес / размер</span></th><th><span data-i18n>Ф.И.О.</span></th><th></th></tr></thead>
       <tbody id="jBody"></tbody>
     </table></div>
-    <p class="empty" id="jEmpty" hidden>Проверок по этим условиям нет.</p>
-    <button class="ghost more" id="jMore" type="button" hidden>Показать ещё</button>
+    <p class="empty" id="jEmpty" hidden><span data-i18n>Проверок по этим условиям нет.</span></p>
+    <button class="ghost more" id="jMore" type="button" hidden><span data-i18n>Показать ещё</span></button>
   </div>
 </section>
 
 <!-- Ассортимент -->
 <section class="view" id="v-products" hidden>
   <div class="sec">
-    <h2>Добавить изделие</h2>
+    <h2><span data-i18n>Добавить изделие</span></h2>
     <form id="pAdd" class="row" novalidate>
-      <label class="f grow"><span>Название</span><input id="pName" placeholder="Например: Медовик"></label>
-      <label class="f"><span>Категория</span><select id="pCat"></select></label>
-      <button class="primary" type="submit">Добавить</button>
+      <label class="f grow"><span><span data-i18n>Название</span></span><input id="pName" placeholder="Например: Медовик" data-i18n-ph></label>
+      <label class="f"><span><span data-i18n>Категория</span></span><select id="pCat"></select></label>
+      <button class="primary" type="submit"><span data-i18n>Добавить</span></button>
     </form>
     <form id="cAdd" class="row" novalidate style="margin-top:12px">
-      <label class="f grow"><span>Новая категория</span><input id="cName" placeholder="Например: Напитки"></label>
-      <button class="ghost" type="submit">Добавить категорию</button>
+      <label class="f grow"><span><span data-i18n>Новая категория</span></span><input id="cName" placeholder="Например: Напитки" data-i18n-ph></label>
+      <button class="ghost" type="submit"><span data-i18n>Добавить категорию</span></button>
     </form>
     <p class="msg" id="pMsg" role="status"></p>
   </div>
-  <label class="f" style="margin-bottom:14px"><span>Найти изделие</span><input id="pSearch" placeholder="Поиск по ассортименту"></label>
+  <label class="f" style="margin-bottom:14px"><span><span data-i18n>Найти изделие</span></span><input id="pSearch" placeholder="Поиск по ассортименту" data-i18n-ph></label>
   <div id="pList"></div>
 </section>
 
 <!-- Сотрудники -->
 <section class="view" id="v-staff" hidden>
   <div class="sec">
-    <h2>Новый сотрудник</h2>
+    <h2><span data-i18n>Новый сотрудник</span></h2>
     <form id="uAdd" novalidate>
       <div class="grid">
-        <label class="f"><span>Ф.И.О.</span><input id="uName" autocomplete="off"></label>
-        <label class="f"><span>Логин (латиница)</span><input id="uLogin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="например aigerim"></label>
-        <label class="f"><span>Пароль (мин. 6 символов)</span><div class="pw"><input id="uPass" autocomplete="new-password"><button class="ghost" type="button" id="uGen">Придумать</button></div></label>
+        <label class="f"><span><span data-i18n>Ф.И.О.</span></span><input id="uName" autocomplete="off"></label>
+        <label class="f"><span><span data-i18n>Логин (латиница)</span></span><input id="uLogin" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="например aigerim" data-i18n-ph></label>
+        <label class="f"><span><span data-i18n>Пароль (мин. 6 символов)</span></span><div class="pw"><input id="uPass" autocomplete="new-password"><button class="ghost" type="button" id="uGen"><span data-i18n>Придумать</span></button></div></label>
       </div>
-      <fieldset class="perms" id="uPerms"><legend>Права доступа</legend></fieldset>
-      <button class="primary" type="submit">Создать сотрудника</button>
+      <fieldset class="perms" id="uPerms"><legend><span data-i18n>Права доступа</span></legend></fieldset>
+      <button class="primary" type="submit"><span data-i18n>Создать сотрудника</span></button>
       <p class="msg" id="uMsg" role="status"></p>
     </form>
   </div>
   <div class="sec">
-    <h2>Сотрудники <small id="uCount"></small></h2>
+    <h2><span data-i18n>Сотрудники</span> <small id="uCount"></small></h2>
     <div id="uList"></div>
   </div>
 </section>
@@ -126,28 +128,28 @@
 <section class="view" id="v-qr" hidden>
   <div class="qrWrap">
     <div class="sec">
-      <h2>QR-код опросника</h2>
-      <p>Опросник открывается без входа, пройти его может любой сотрудник цеха. Распечатайте плакат и повесьте в цехе.</p>
+      <h2><span data-i18n>QR-код опросника</span></h2>
+      <p><span data-i18n>Опросник открывается без входа, пройти его может любой сотрудник цеха. Распечатайте плакат и повесьте в цехе.</span></p>
       <p class="link"><a id="qrLink" target="_blank" rel="noopener"></a></p>
       <div class="row">
-        <button class="primary" id="qrDl" type="button">Скачать PNG</button>
-        <button class="ghost" id="qrPrint" type="button">Распечатать</button>
-        <button class="ghost" id="qrCopy" type="button">Копировать ссылку</button>
+        <button class="primary" id="qrDl" type="button"><span data-i18n>Скачать PNG</span></button>
+        <button class="ghost" id="qrPrint" type="button"><span data-i18n>Распечатать</span></button>
+        <button class="ghost" id="qrCopy" type="button"><span data-i18n>Копировать ссылку</span></button>
       </div>
-      <p class="hint">Ссылка на административную панель (не для плаката): <b id="adminLink"></b></p>
+      <p class="hint"><span data-i18n>Ссылка на административную панель (не для плаката):</span> <b id="adminLink"></b></p>
     </div>
-    <canvas id="qrCanvas" width="1240" height="1754" aria-label="Плакат с QR-кодом"></canvas>
+    <canvas id="qrCanvas" width="1240" height="1754" aria-label="Плакат с QR-кодом" data-i18n-label></canvas>
   </div>
 </section>
 
 <!-- Профиль -->
 <section class="view" id="v-me" hidden>
   <div class="sec narrow">
-    <h2>Мой пароль</h2>
+    <h2><span data-i18n>Мой пароль</span></h2>
     <form id="meForm" novalidate>
-      <label class="f"><span>Текущий пароль</span><input id="meOld" type="password" autocomplete="current-password"></label>
-      <label class="f"><span>Новый пароль</span><input id="meNew" type="password" autocomplete="new-password"></label>
-      <button class="primary" type="submit">Сменить пароль</button>
+      <label class="f"><span><span data-i18n>Текущий пароль</span></span><input id="meOld" type="password" autocomplete="current-password"></label>
+      <label class="f"><span><span data-i18n>Новый пароль</span></span><input id="meNew" type="password" autocomplete="new-password"></label>
+      <button class="primary" type="submit"><span data-i18n>Сменить пароль</span></button>
       <p class="msg" id="meMsg" role="status"></p>
     </form>
   </div>
@@ -162,11 +164,13 @@
     <h3 id="dlgTitle"></h3>
     <div id="dlgBody"></div>
     <p class="msg err" id="dlgMsg"></p>
-    <div class="dlgBtns"><button class="ghost" type="button" id="dlgNo">Отмена</button><button class="primary" type="submit" id="dlgYes">OK</button></div>
+    <div class="dlgBtns"><button class="ghost" type="button" id="dlgNo"><span data-i18n>Отмена</span></button><button class="primary" type="submit" id="dlgYes">OK</button></div>
   </form>
 </div>
 
 <div id="printArea"></div>
+<script src="/assets/i18n-kk.js"></script>
+<script src="/assets/i18n-core.js"></script>
 <script src="/assets/qrcode.js"></script>
 <script src="/assets/admin.js"></script>
 </body>
