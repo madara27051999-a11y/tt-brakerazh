@@ -1,0 +1,8 @@
+name = "tt-brakerazh"
+pages_build_output_dir = "public"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tt-brakerazh"
+database_id = "f3f2ee02-d9f9-4c6c-8fec-459a4968a342"

@@ -1,4 +1,4 @@
-import { json, fail, readJson, checkOrigin, HttpError, rateLimit, clientIp, str, strList } from "../../lib/util.js";
+import { ensureSchema, json, fail, readJson, checkOrigin, HttpError, rateLimit, clientIp, str, strList } from "../../lib/util.js";
 
 const DT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
@@ -6,6 +6,7 @@ const DT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 export async function onRequestPost({ request, env }) {
   try {
     checkOrigin(request);
+    await ensureSchema(env);
     const b = await readJson(request);
     if (b.website) return json({ ok: true }); // ловушка для ботов
 

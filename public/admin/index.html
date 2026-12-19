@@ -25,6 +25,21 @@
   </form>
 </section>
 
+<!-- Первый запуск -->
+<section id="setupView" class="login" hidden>
+  <form id="setupForm" class="loginBox" novalidate>
+    <div class="loginHead"><img src="/assets/logo.png" alt="Тәп-тәтті" width="140" height="121"></div>
+    <h1>Первый запуск</h1>
+    <p class="hint" style="margin:0;text-align:center">Создайте главного администратора. Этот логин и пароль будут только у вас.</p>
+    <label class="f"><span>Ф.И.О.</span><input id="sName" autocomplete="name"></label>
+    <label class="f"><span>Логин (латиница)</span><input id="sLogin" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label class="f"><span>Пароль (минимум 8 символов)</span><input id="sPass" type="password" autocomplete="new-password"></label>
+    <label class="f"><span>Пароль ещё раз</span><input id="sPass2" type="password" autocomplete="new-password"></label>
+    <button class="primary" type="submit" id="sBtn">Создать и войти</button>
+    <p class="msg err" id="sMsg" role="alert"></p>
+  </form>
+</section>
+
 <!-- Приложение -->
 <section id="appView" hidden>
 <header class="top"><div class="wrap">

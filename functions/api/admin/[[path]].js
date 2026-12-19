@@ -1,5 +1,5 @@
 import {
-  PERMS, json, fail, readJson, checkOrigin, HttpError, hashPassword, verifyPassword, safeEqual,
+  PERMS, ensureSchema, json, fail, readJson, checkOrigin, HttpError, hashPassword, verifyPassword, safeEqual,
   randomToken, sha256, sessionCookie, SESSION_DAYS, currentUser, need, parsePerms,
   isLimited, rateLimit, clientIp, str,
 } from "../../../lib/util.js";
@@ -11,6 +11,7 @@ export async function onRequest(ctx) {
   try {
     if (!env.DB) throw new HttpError(500, "База данных не подключена (привязка DB)");
     checkOrigin(request);
+    await ensureSchema(env);
     const url = new URL(request.url);
     const parts = url.pathname.replace(/^\/api\/admin\/?/, "").split("/").filter(Boolean);
     const route = `${request.method} ${parts[0] || ""}`;
@@ -18,6 +19,8 @@ export async function onRequest(ctx) {
 
     if (route === "POST login") return await login(request, env);
     if (route === "POST logout") return await logout(request, env);
+    if (route === "GET setup") return json({ needed: await setupNeeded(env) });
+    if (route === "POST setup") return await setup(request, env);
 
     const user = await currentUser(env, request);
     need(user);
@@ -51,6 +54,34 @@ export async function onRequest(ctx) {
     console.error(e);
     return fail(500, "Ошибка сервера");
   }
+}
+
+/* ---------- первый запуск: создание главного администратора ---------- */
+
+async function setupNeeded(env) {
+  if (env.ADMIN_LOGIN && env.ADMIN_PASSWORD) return false;
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM users WHERE is_super = 1").first();
+  return r.n === 0;
+}
+
+async function setup(request, env) {
+  if (!(await setupNeeded(env))) throw new HttpError(403, "Главный администратор уже создан");
+  const b = await readJson(request);
+  const login = str(b.login, 40).toLowerCase();
+  if (!LOGIN_RE.test(login)) throw new HttpError(400, "Логин: 3–40 символов, латиница, цифры, точка, дефис");
+  const name = str(b.name, 120) || "Главный администратор";
+  if (typeof b.password !== "string" || b.password.length < 8) throw new HttpError(400, "Пароль главного администратора — минимум 8 символов");
+  const pass = await hashPassword(checkPassword(b.password));
+  const res = await env.DB.prepare(
+    `INSERT INTO users (login, name, pass, perms, active, is_super, created_at)
+     SELECT ?, ?, ?, ?, 1, 1, ? WHERE NOT EXISTS (SELECT 1 FROM users WHERE is_super = 1)`
+  ).bind(login, name, pass, JSON.stringify(Object.keys(PERMS)), new Date().toISOString()).run();
+  if (!res.meta.changes) throw new HttpError(403, "Главный администратор уже создан");
+  const u = await env.DB.prepare("SELECT id FROM users WHERE login = ?").bind(login).first();
+  const token = randomToken();
+  await env.DB.prepare("INSERT INTO sessions (token, user_id, expires) VALUES (?, ?, ?)")
+    .bind(await sha256(token), u.id, Date.now() + SESSION_DAYS * DAY).run();
+  return json({ ok: true }, 200, { "set-cookie": sessionCookie(token, SESSION_DAYS * 86400) });
 }
 
 /* ---------- вход ---------- */
@@ -100,7 +131,7 @@ function checkPassword(p) {
 }
 
 async function changeOwnPassword(request, env, user) {
-  if (user.super) throw new HttpError(400, "Пароль главного администратора меняется в настройках Cloudflare");
+  if (user.id === 0) throw new HttpError(400, "Пароль главного администратора меняется в настройках Cloudflare");
   const b = await readJson(request);
   const u = await env.DB.prepare("SELECT pass FROM users WHERE id = ?").bind(user.id).first();
   if (!(await verifyPassword(String(b.old || ""), u.pass))) throw new HttpError(400, "Старый пароль неверный");
@@ -256,8 +287,8 @@ async function delCategory(env, id) {
 const LOGIN_RE = /^[a-z0-9._-]{3,40}$/;
 
 async function listUsers(env) {
-  const { results } = await env.DB.prepare("SELECT id, login, name, perms, active, created_at FROM users ORDER BY name, login").all();
-  return json(results.map((u) => ({ ...u, perms: parsePerms(u.perms), active: !!u.active })));
+  const { results } = await env.DB.prepare("SELECT id, login, name, perms, active, is_super, created_at FROM users ORDER BY is_super DESC, name, login").all();
+  return json(results.map((u) => ({ ...u, perms: parsePerms(u.perms), active: !!u.active, is_super: !!u.is_super })));
 }
 
 // Сотрудник не может выдать права, которых нет у него самого
@@ -265,6 +296,7 @@ const allowedPerms = (actor, list) => parsePerms(JSON.stringify(Array.isArray(li
 
 // Нельзя менять сотрудника, у которого есть права, которых нет у вас
 function guardTarget(actor, target) {
+  if (target.is_super && target.id !== actor.id) throw new HttpError(403, "Главного администратора изменить нельзя");
   if (actor.super || target.id === actor.id) return;
   if (parsePerms(target.perms).some((p) => !actor.perms.includes(p)))
     throw new HttpError(403, "У этого сотрудника больше прав, чем у вас — изменить может только главный администратор");
@@ -299,7 +331,8 @@ async function editUser(request, env, actor, id) {
     const keep = parsePerms(cur.perms).filter((p) => !actor.perms.includes(p));
     perms = JSON.stringify([...new Set([...keep, ...allowedPerms(actor, b.perms)])]);
   }
-  const active = b.active !== undefined ? (b.active ? 1 : 0) : cur.active;
+  let active = b.active !== undefined ? (b.active ? 1 : 0) : cur.active;
+  if (cur.is_super) { active = 1; perms = cur.perms; }
   let pass = cur.pass;
   if (b.password) pass = await hashPassword(checkPassword(b.password));
 

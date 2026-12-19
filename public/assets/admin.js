@@ -15,7 +15,7 @@ async function api(path, opts = {}) {
     body: opts.body ? JSON.stringify(opts.body) : undefined,
     credentials: "same-origin",
   });
-  if (res.status === 401 && path !== "login") { showLogin(); throw new Error("Нужно войти заново"); }
+  if (res.status === 401 && path !== "login" && path !== "setup") { showLogin(); throw new Error("Нужно войти заново"); }
   const d = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(d.error || "Ошибка " + res.status);
   return d;
@@ -49,7 +49,24 @@ $("dlgForm").addEventListener("submit", async (e) => {
 
 /* ---------- вход ---------- */
 let ME = null;
-function showLogin() { $("appView").hidden = true; $("loginView").hidden = false; setTimeout(() => $("lLogin").focus(), 30); }
+async function showLogin() {
+  $("appView").hidden = true;
+  let needed = false;
+  try { needed = (await fetch("/api/admin/setup").then((r) => r.json())).needed; } catch {}
+  $("setupView").hidden = !needed; $("loginView").hidden = needed;
+  setTimeout(() => $(needed ? "sName" : "lLogin").focus(), 30);
+}
+$("setupForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if ($("sPass").value !== $("sPass2").value) { say($("sMsg"), "Пароли не совпадают", "err"); return; }
+  $("sBtn").disabled = true; say($("sMsg"), "", "err");
+  try {
+    await api("setup", { method: "POST", body: { name: $("sName").value, login: $("sLogin").value.trim(), password: $("sPass").value } });
+    $("sPass").value = $("sPass2").value = ""; $("setupView").hidden = true;
+    await boot();
+  } catch (err) { say($("sMsg"), err.message, "err"); }
+  $("sBtn").disabled = false;
+});
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   $("lBtn").disabled = true; say($("lMsg"), "", "err");
@@ -73,9 +90,9 @@ const can = (p) => ME?.perms.includes(p);
 
 async function boot() {
   try { ME = await api("me"); } catch { showLogin(); return; }
-  $("loginView").hidden = true; $("appView").hidden = false;
+  $("loginView").hidden = true; $("setupView").hidden = true; $("appView").hidden = false;
   $("who").textContent = `${ME.name || ME.login} · ${ME.login}`;
-  const tabs = TABS.filter(([id, , p]) => (!p || can(p)) && !(id === "me" && ME.super));
+  const tabs = TABS.filter(([id, , p]) => (!p || can(p)) && !(id === "me" && ME.id === 0));
   $("tabs").innerHTML = tabs.map(([id, t]) => `<button role="tab" data-t="${id}" aria-selected="false">${t}</button>`).join("");
   $("fExport").hidden = !can("export");
   const want = location.hash.slice(1);
@@ -283,12 +300,12 @@ async function loadStaff() {
 function renderStaff() {
   $("uCount").textContent = USERS.length ? `${USERS.length}` : "";
   $("uList").innerHTML = USERS.length ? USERS.map((u) => `<div class="user${u.active ? "" : " off"}">
-    <div><h3>${esc(u.name)}${u.active ? "" : ' <span class="tag">заблокирован</span>'}</h3><div class="lg">логин: ${esc(u.login)}</div>
+    <div><h3>${esc(u.name)}${u.is_super ? ' <span class="tag">главный администратор</span>' : ""}${u.active ? "" : ' <span class="tag">заблокирован</span>'}</h3><div class="lg">логин: ${esc(u.login)}</div>
     <div class="pl">${u.perms.length ? u.perms.map((p) => `<span>${esc(ME.allPerms[p])}</span>`).join("") : '<span style="background:var(--line);color:var(--mut)">без прав</span>'}</div></div>
-    <div class="acts"><button class="ghost" data-uedit="${u.id}" type="button">Права и ФИО</button>
+    ${u.is_super ? "<div></div>" : `<div class="acts"><button class="ghost" data-uedit="${u.id}" type="button">Права и ФИО</button>
       <button class="ghost" data-upass="${u.id}" type="button">Новый пароль</button>
       <button class="ghost" data-ublock="${u.id}" type="button">${u.active ? "Заблокировать" : "Разблокировать"}</button>
-      <button class="danger" data-udel="${u.id}" type="button">удалить</button></div></div>`).join("")
+      <button class="danger" data-udel="${u.id}" type="button">удалить</button></div>`}</div>`).join("")
     : '<p class="empty">Сотрудников пока нет. Создайте первого выше.</p>';
 }
 $("uAdd").addEventListener("submit", async (e) => {
