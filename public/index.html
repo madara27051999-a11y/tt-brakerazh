@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="/assets/base.css">
 <style>
 .combo{position:relative}
+.combo #product{padding-right:50px}
+.pclear{position:absolute;right:6px;top:6px;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;background:var(--line);color:var(--br);font-size:22px;line-height:1;font-weight:900}
+.pclear[hidden]{display:none}
 .list{position:absolute;z-index:5;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;left:0;right:0;top:calc(100% + 6px);background:var(--card);border-radius:18px;max-height:360px;overflow:auto;box-shadow:0 18px 40px rgb(3 90 100 / .22);display:none;padding:6px}
 .list.open{display:block}
 .list h4{margin:0;padding:10px 12px 4px;font-size:12px;font-weight:900;color:var(--acc);position:sticky;top:-6px;background:var(--card)}
@@ -89,7 +92,7 @@ label.chk:has(input:checked){background:var(--ye);border-color:var(--br);color:#
 <div class="sec">
   <h2><span class="n">1</span><span data-i18n>Изделие</span></h2>
   <label class="f"><span><span data-i18n>Наименование продукции: начните вводить или выберите из списка</span></span>
-    <div class="combo"><input id="product" autocomplete="off" placeholder="Например: Тирамису, эклер, батон…" data-i18n-ph role="combobox" aria-expanded="false" aria-controls="plist"><div class="list" id="plist" role="listbox"></div></div>
+    <div class="combo"><input id="product" autocomplete="off" placeholder="Например: Тирамису, эклер, батон…" data-i18n-ph role="combobox" aria-expanded="false" aria-controls="plist"><button type="button" class="pclear" id="pclear" aria-label="Очистить" data-i18n-label hidden>×</button><div class="list" id="plist" role="listbox"></div></div>
   </label>
   <div class="cats" id="cats"></div>
   <div class="picked" id="picked"></div>

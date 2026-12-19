@@ -31,8 +31,9 @@ fetch("/api/products").then((r) => r.json()).then((d) => { PRODUCTS = Array.isAr
 
 const pin = $("product"), plist = $("plist");
 const allNames = () => PRODUCTS.flatMap((p) => p.items);
+let typing = false; // фильтр по тексту работает, только пока человек печатает
 function renderList() {
-  const q = pin.value.trim().toLowerCase();
+  const q = typing ? pin.value.trim().toLowerCase() : "";
   let html = "", k = 0;
   for (const { category, items } of PRODUCTS) {
     if (cat !== "Все" && category !== cat) continue;
@@ -43,12 +44,20 @@ function renderList() {
   plist.innerHTML = html || `<p style="color:var(--mut);margin:0;padding:12px 14px">${t("Ничего не найдено")}</p>`;
 }
 const open = (o) => { plist.classList.toggle("open", o); pin.setAttribute("aria-expanded", o); };
+// кнопка «×» — очистить поле одним касанием
+const clr = $("pclear");
+const clearBtn = () => { clr.hidden = !pin.value; };
+clr.addEventListener("click", () => { pin.value = ""; typing = false; updatePicked(); clearBtn(); renderList(); open(true); plist.scrollTop = 0; pin.focus(); });
 function updatePicked() {
   const ok = allNames().includes(pin.value.trim());
   $("picked").textContent = ok ? "✓ " + t("Выбрано:") + " " + pin.value.trim() : "";
 }
-pin.addEventListener("focus", () => { active = -1; renderList(); open(true); });
-pin.addEventListener("input", () => { active = -1; renderList(); open(true); updatePicked(); });
+pin.addEventListener("focus", () => {
+  active = -1; typing = !allNames().includes(pin.value.trim()) && !!pin.value.trim();
+  renderList(); open(true);
+  if (!typing && pin.value) setTimeout(() => pin.select(), 0); // новый ввод сразу заменит выбранное
+});
+pin.addEventListener("input", () => { active = -1; typing = true; renderList(); open(true); updatePicked(); clearBtn(); });
 pin.addEventListener("keydown", (e) => {
   const opts = [...plist.querySelectorAll("[data-v]")];
   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -64,21 +73,24 @@ pin.addEventListener("keydown", (e) => {
 let down = null;
 plist.addEventListener("mousedown", (e) => e.preventDefault()); // мышь: поле не теряет фокус
 plist.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, top: plist.scrollTop, el: e.target.closest("[data-v]") }; });
-plist.addEventListener("pointerup", (e) => {
+// click приходит на сам пункт (а не «проваливается» на то, что под списком), и браузер не шлёт его после прокрутки
+plist.addEventListener("click", (e) => {
   const d = down; down = null;
-  if (!d || !d.el) return;
-  const moved = Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8 || Math.abs(plist.scrollTop - d.top) > 4;
-  if (!moved && e.target.closest("[data-v]") === d.el) pick(d.el.dataset.v);
+  const el = e.target.closest("[data-v]");
+  if (!el) return;
+  if (d && (Math.abs(e.clientX - d.x) > 10 || Math.abs(e.clientY - d.y) > 10 || Math.abs(plist.scrollTop - d.top) > 4)) return;
+  e.preventDefault(); e.stopPropagation();
+  pick(el.dataset.v);
 });
 plist.addEventListener("pointercancel", () => { down = null; }); // браузер начал прокрутку
 // Закрываем список только при касании вне поля и списка
 document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".combo")) open(false); });
 function pick(v) {
-  pin.value = v; open(false); updatePicked(); pin.blur(); setShape(shapeFor(v)); // клавиатура прячется, календарь сам не открывается
+  pin.value = v; typing = false; open(false); updatePicked(); clearBtn(); pin.blur(); setShape(shapeFor(v)); // клавиатура прячется, календарь сам не открывается
 }
 $("cats").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b) return;
-  cat = b.dataset.c; renderCats(); pin.focus(); renderList(); open(true);
+  cat = b.dataset.c; typing = false; active = -1; renderCats(); renderList(); open(true); plist.scrollTop = 0;
 });
 
 const msg = (t, c) => { $("msg").textContent = t; $("msg").className = "msg " + (c || ""); };
@@ -142,7 +154,7 @@ function resetForm() {
   const fio = $("fio").value;
   const sh = shape();
   $("form").reset(); $("fio").value = fio; $("checked").value = localNow(); setShape(sh);
-  cat = "Все"; renderCats(); updatePicked(); msg("");
+  cat = "Все"; typing = false; renderCats(); updatePicked(); clearBtn(); msg("");
 }
 $("clear").onclick = resetForm;
 
