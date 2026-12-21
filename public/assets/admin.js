@@ -134,7 +134,7 @@ const qs = () => {
   [["from", "fFrom"], ["to", "fTo"], ["category", "fCat"], ["band", "fBand"], ["q", "fQ"]].forEach(([k, i]) => $(i).value.trim() && p.set(k, $(i).value.trim()));
   return p;
 };
-$("fExport").onclick = () => { location.href = "/api/admin/export?" + qs(); };
+$("fExport").onclick = () => { const p = qs(); if (I18N.lang === "kk") p.set("lang", "kk"); location.href = "/api/admin/export?" + p; };
 
 async function loadCats() {
   if (loaded.cats) return;

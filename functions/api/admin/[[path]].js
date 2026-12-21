@@ -3,6 +3,7 @@ import {
   randomToken, sha256, sessionCookie, SESSION_DAYS, currentUser, need, parsePerms,
   isLimited, rateLimit, clientIp, str,
 } from "../../../lib/util.js";
+import { buildXlsx, excelDate } from "../../../lib/xlsx.js";
 
 const DAY = 86400000;
 
@@ -32,7 +33,7 @@ export async function onRequest(ctx) {
       case "GET checks": need(user, "journal"); return await listChecks(url, env);
       case "GET stats": need(user, "journal"); return await stats(url, env);
       case "DELETE checks": need(user, "delete"); return await delCheck(env, id);
-      case "GET export": need(user, "export"); return await exportCsv(url, env);
+      case "GET export": need(user, "export"); return await exportXlsx(url, env);
 
       case "GET products": need(user, "products"); return await listProducts(env);
       case "POST products": need(user, "products"); return await addProduct(request, env);
@@ -193,23 +194,29 @@ async function delCheck(env, id) {
   return json({ ok: true });
 }
 
-async function exportCsv(url, env) {
+async function exportXlsx(url, env) {
   const f = filters(url);
+  const kk = url.searchParams.get("lang") === "kk";
   const { results } = await env.DB.prepare(`SELECT * FROM checks ${f.sql} ORDER BY checked_at DESC, id DESC LIMIT 50000`).bind(...f.args).all();
-  const dt = (s) => (s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.${s.slice(0, 4)} ${s.slice(11, 16)}` : "");
-  const cell = (v) => {
-    let s = String(v ?? "");
-    if (/^[=+\-@]/.test(s)) s = "'" + s; // защита от формул
-    return /[;"\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-  };
-  const head = ["№", "Изготовлено", "Снят бракераж", "Наименование", "Категория", "Балл", "Вес, г", "Размер, см", "Внешний вид", "Вкус", "Аромат", "Комментарии/предложения", "Ф.И.О."];
-  const lines = results.map(parseRow).map((r) =>
-    [r.id, dt(r.made_at), dt(r.checked_at), r.product, r.category, r.score, String(r.weight).replace(".", ","), r.size,
-      r.look.join(", "), r.taste.join(", "), r.smell.join(", "), r.comment, r.fio].map(cell).join(";"));
-  const body = "\uFEFF" + [head.join(";"), ...lines].join("\r\n");
-  const name = `brakerazh_${new Date().toISOString().slice(0, 10)}.csv`;
-  return new Response(body, {
-    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="${name}"`, "cache-control": "no-store" },
+  const head = kk
+    ? ["№", "Дайындалды", "Бракераж", "Атауы", "Санат", "Балл", "Салмағы, г", "Өлшемі, см", "Сыртқы түрі", "Дәмі", "Иісі", "Пікірлер/ұсыныстар", "Т.А.Ә."]
+    : ["№", "Изготовлено", "Снят бракераж", "Наименование", "Категория", "Балл", "Вес, г", "Размер, см", "Внешний вид", "Вкус", "Аромат", "Комментарии/предложения", "Ф.И.О."];
+  const dt = (s) => { const v = excelDate(s); return v === null ? (s || "") : { v, s: 2 }; };
+  const rows = [head, ...results.map(parseRow).map((r) => [
+    { v: r.id, s: 6 }, dt(r.made_at), dt(r.checked_at), r.product, r.category,
+    { v: r.score, s: r.score <= 4 ? 3 : r.score <= 7 ? 4 : 5 },
+    { v: typeof r.weight === "number" ? r.weight : Number(r.weight) || null, s: 6 }, r.size,
+    { v: r.look.join(", "), s: 7 }, { v: r.taste.join(", "), s: 7 }, { v: r.smell.join(", "), s: 7 },
+    { v: r.comment || "", s: 7 }, r.fio,
+  ])];
+  const file = buildXlsx({ sheetName: kk ? "Бракераж журналы" : "Журнал бракеража", rows, widths: [6, 17, 17, 28, 14, 7, 10, 16, 26, 26, 22, 36, 24] });
+  const name = `brakerazh_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  return new Response(file, {
+    headers: {
+      "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "content-disposition": `attachment; filename="${name}"`,
+      "cache-control": "no-store",
+    },
   });
 }
 
